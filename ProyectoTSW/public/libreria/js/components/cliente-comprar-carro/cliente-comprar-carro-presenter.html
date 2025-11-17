@@ -1,0 +1,80 @@
+<header>
+  <h1>Tecnologías y Sistemas Web 24/25</h1>
+  <h2>Cliente Compra</h2>
+</header>
+
+<article>
+  <nav class="navbar">
+    <ul>
+      <li><a href="cliente-home.html">Inicio</a></li>
+      <li><a href="cliente-carro.html">Carro</a></li>
+      <li><a href="cliente-compras.html">Facturas</a></li>
+      <li><a href="cliente-perfil.html">Perfil</a></li>
+      <li><a href="index.html">Salir</a></li>
+    </ul>
+  </nav>
+
+  <div class="contenido">
+    <div class="info">
+      <div class="mensajes-container" id="mensajesContainer"></div>
+
+      <form id="compraForm">
+        <div class="form-row-inline">
+          <label for="fechaCompra">Fecha</label>
+          <input id="fechaCompra" type="text" readonly>
+        
+          <label for="dniCliente">DNI</label>
+          <input id="dniCliente" type="text" readonly>
+        </div>
+
+        <label for="razonSocial">Razón social:</label>
+        <input id="razonSocial" type="text" placeholder="Ingrese razón social">
+
+        <label for="direccionCliente">Dirección:</label>
+        <input id="direccionCliente" type="text" readonly>
+
+        <label for="emailCliente">Email:</label>
+        <input id="emailCliente" type="email" readonly>
+
+        <h3>Resumen del pedido</h3>
+
+        <div class="carro">
+          <table>
+            <thead>
+              <tr>
+                <th class="item-cantidad">Cant.</th>
+                <th class="item-detalle">Detalle</th>
+                <th class="item-unidad">Unidad</th>
+                <th class="item-total">Total</th>
+              </tr>
+            </thead>
+            <tbody id="detalleCompraItems">
+              <!-- Se insertarán las filas dinámicamente -->
+            </tbody>
+            <tfoot>
+              <tr>
+                <th colspan="3">IVA €</th>
+                <td id="iva">0,00</td>
+              </tr>
+              <tr>
+                <th colspan="3">Total €</th>
+                <td id="total">0,00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="pagar-container">
+          <button id="pagarButton" class="boton">Pagar</button>
+        </div>
+      </form>
+    </div>
+
+    <footer>
+      Prof. Dr. Ricardo Tesoriero Pszytula<br>
+      Tecnologías y Sistemas Web 24/25<br>
+      Universidad de Castilla-La Mancha<br>
+      <small>20 de septiembre de 2021</small>
+    </footer>
+  </div>
+</article>
