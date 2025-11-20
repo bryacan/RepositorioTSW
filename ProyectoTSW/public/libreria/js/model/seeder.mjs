@@ -1,6 +1,6 @@
 import { model, ROL } from './model.mjs';
 
-function crearLibro(isbn) {
+export function crearLibro(isbn) {
   return {
     isbn: `${isbn}`,
     titulo: `TITULO_${isbn}`,
