@@ -22,7 +22,7 @@ export class ClienteVerLibroPresenter extends Presenter {
     return this.searchParams.get('id');
   }
 
-  getLibro() {
+  async getLibro() {
     return this.model.getLibroPorId(this.id);
   }
 
@@ -89,7 +89,7 @@ export class ClienteVerLibroPresenter extends Presenter {
   event.preventDefault();
   try {
   const clienteId = libreriaSession.getUsuarioId(); // obtiene el ID del usuario logueado
-  const libro = this.getLibro(); // el libro actual mostrado
+  const libro = await this.getLibro(); // el libro actual mostrado
   if (!libro) throw new Error("Libro no encontrado");
 
   // agregar al carro del cliente
@@ -111,7 +111,7 @@ export class ClienteVerLibroPresenter extends Presenter {
     await this.mensajesPresenter.refresh();
     this.carroButton.onclick = event => this.carroClick(event);  
     console.log(this.id);
-    let libro = this.getLibro();
+    let libro = await this.getLibro();
     if (libro) this.libro = libro;
     else console.error(`Libro ${id} not found!`);
 

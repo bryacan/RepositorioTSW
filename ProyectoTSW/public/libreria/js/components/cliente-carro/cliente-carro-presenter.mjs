@@ -22,7 +22,7 @@ export class ClienteCarroPresenter extends Presenter {
   }
 
   // renderizar contenido del carro
-  renderCarro() {
+  async renderCarro() {
     const carro = this.cliente.carro;
 
     // limpiar tabla
@@ -65,7 +65,7 @@ export class ClienteCarroPresenter extends Presenter {
     this.asignarEventosCantidad();    
   }
 
-  asignarEventosCantidad() {
+  async asignarEventosCantidad() {
     const inputs = document.querySelectorAll('.cantidadInput');
     inputs.forEach(input => {
       input.addEventListener('change', async (event) => {

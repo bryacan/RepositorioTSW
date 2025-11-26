@@ -104,7 +104,7 @@ async borrarClick(event) {
     await this.mensajesPresenter.refresh();
 
     console.log(this.id);
-    let libro = this.getLibro();
+    let libro = await this.getLibro();
     if (libro) this.libro = libro;
     else console.error(`Libro ${this.id} not found!`);
 

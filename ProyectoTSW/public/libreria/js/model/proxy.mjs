@@ -1,6 +1,6 @@
 // /public/libreria/js/model/proxy.mjs
 
-import { Libreria, ROL, model as localModel } from './libreria.mjs';
+import { Libreria, ROL, model as localModel } from './model.mjs';
 
 // Reexportamos el ROL para que el resto del código pueda usarlo igual
 export { ROL };
