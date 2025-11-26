@@ -118,5 +118,45 @@ describe("REST libreria", function () {
       await Promise.all(responses);
       requester.close();
     });
+
+    it(`POST ${URL}/libros crea un libro`, async () => {
+      let requester = chai.request.execute(app).keepOpen();
+
+      const libro = {
+        isbn: "123-POST",
+        titulo: "Libro POST",
+        autores: "Autor POST",
+        portada: "",
+        resumen: "Test",
+        stock: 10,
+        precio: 20
+      };
+
+      let res = await requester.post(`/api/libros`).send(libro);
+
+      assert.equal(res.status, 200);
+      assert.equal(res.body.isbn, libro.isbn);
+      assert.isDefined(res.body._id);
+
+      requester.close();
+    });
+
+    it(`DELETE ${URL}/libros/:id elimina un libro`, async () => {
+      let requester = chai.request.execute(app).keepOpen();
+
+      let lib = crearLibro("978-DEL");
+      let r = await requester.put(`/api/libros`).send([lib]);
+      let id = r.body[0]._id;
+
+      r = await requester.delete(`/api/libros/${id}`).send();
+      assert.equal(r.status, 200);
+
+      // debe desaparecer
+      r = await requester.get(`/api/libros/${id}`).send();
+      assert.equal(r.status, 404);
+
+      requester.close();
+    });
+
   });
 });      

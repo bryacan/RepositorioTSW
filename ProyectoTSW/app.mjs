@@ -60,6 +60,13 @@ app.put('/api/libros/:id', function (req, res, next) {
   }
 });
 
+app.post('/api/libros', function (req, res, next) {
+  let obj = req.body;
+  console.log(obj);
+  let libro = model.addLibro(obj);
+  res.json(libro);
+});
+
 /* Usuarios REST API */
 
 app.post('/api/usuarios/autenticar', function (req, res, next) {
