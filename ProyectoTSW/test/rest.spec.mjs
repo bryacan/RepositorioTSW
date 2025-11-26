@@ -192,5 +192,19 @@ describe("REST libreria", function () {
       requester.close();
     });
 
+    it(`PUT ${URL}/libros/:id actualiza un libro`, async () => {
+      let requester = chai.request.execute(app).keepOpen();
+
+      let libro = crearLibro("978-UPD");
+      let r = await requester.put(`/api/libros`).send([libro]);
+      let id = r.body[0]._id;
+
+      r = await requester.put(`/api/libros/${id}`).send({ titulo: "Nuevo título" });
+      assert.equal(r.status, 200);
+      assert.equal(r.body.titulo, "Nuevo título");
+
+      requester.close();
+    });
+
   });
 });      
