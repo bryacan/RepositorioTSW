@@ -13,8 +13,24 @@ app.use(express.urlencoded({ extended: true }));
 
 /* API REST */
 
-app.get('/api/libros', function (req, res, next) {
-  res.json(model.getLibros());
+app.get('/api/libros', (req, res) => {
+  const { isbn, titulo } = req.query;
+
+  if (isbn) {
+    const libro = model.getLibroPorIsbn(isbn);
+    return libro 
+      ? res.json(libro) 
+      : res.status(404).json({ error: "Libro no encontrado" });
+  }
+
+  if (titulo) {
+    const libro = model.getLibroPorTitulo(titulo);
+    return libro 
+      ? res.json(libro) 
+      : res.status(404).json({ error: "Libro no encontrado" });
+  }
+
+  return res.json(model.getLibros());
 });
 
 app.put('/api/libros', function (req, res, next) {

@@ -158,5 +158,39 @@ describe("REST libreria", function () {
       requester.close();
     });
 
+    it(`GET ${URL}/libros?isbn= busca por ISBN`, async () => {
+      let requester = chai.request.execute(app).keepOpen();
+
+      const lib = crearLibro("ISBN-BUSCAR");
+      await requester.put(`/api/libros`).send([lib]);
+
+      let res = await requester
+        .get(`/api/libros`)
+        .query({ isbn: "ISBN-BUSCAR" });
+
+      assert.equal(res.status, 200);
+      assert.equal(res.body.isbn, "ISBN-BUSCAR");
+
+      requester.close();
+    });
+    
+    it(`GET ${URL}/libros?titulo= busca por título`, async () => {
+      let requester = chai.request.execute(app).keepOpen();
+
+      const lib = crearLibro("TITULO-BUSCAR");
+      lib.titulo = "El Quijote de la Mancha";
+
+      await requester.put(`/api/libros`).send([lib]);
+
+      let res = await requester
+        .get(`/api/libros`)
+        .query({ titulo: "Quijote" });
+
+      assert.equal(res.status, 200);
+      assert.equal(res.body.titulo, lib.titulo);
+
+      requester.close();
+    });
+
   });
 });      
