@@ -26,7 +26,7 @@ export class AdminHomePresenter extends Presenter {
     async refresh() {
         await super.refresh();
         await this.mensajesPresenter.refresh();
-        let libros = this.model.getLibros();
+        let libros = await this.model.getLibros();
         this.salirLink.onclick = event => this.salirClick(event);
         this.agregarLibroLink.onclick = event => this.agregarClick(event);
         await Promise.all(

@@ -44,7 +44,6 @@ export class AdminModificarLibroPresenter extends Presenter{
                 throw new Error("Faltan datos en libroActualizado"); 
             }
             this.model.updateLibro(libroActualizado);
-            this.model.save();
             await this.mensajesPresenter.mensaje('Libro modificado correctamente');
             router.navigate('/libreria/admin-home.html');
         } catch (error) {
@@ -59,7 +58,7 @@ export class AdminModificarLibroPresenter extends Presenter{
         await this.mensajesPresenter.refresh();
 
 
-        const libro = this.model.getLibroPorId(this.id);
+        const libro = await this.model.getLibroPorId(this.id);
         if (!libro) {
             this.mensajesContainer.innerHTML = `<div class="error">Libro ${this.id} no encontrado.</div>`;
             return;

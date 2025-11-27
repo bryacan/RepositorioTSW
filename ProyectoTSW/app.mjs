@@ -2,6 +2,8 @@ import express from 'express';
 import path from 'path';
 import url from 'url';
 import { model } from './public/libreria/js/model/model.mjs';
+import { seed } from './public/libreria/js/model/seeder.mjs';
+seed();
 
 const STATIC_DIR = url.fileURLToPath(new URL('.', import.meta.url));
 const PORT = 3000;
@@ -109,6 +111,26 @@ app.post('/api/usuarios', function (req, res, next) {
     res.status(401).json({ message: err.message })
   }
 })
+
+app.get('/api/usuarios/:id', function (req, res, next) {
+  // console.log('GET /api/clientes/:id');
+  let id = req.params.id;
+  if (!id) {
+    res.status(400).json({ error: 'ID no definido' });
+  } else {
+    try {
+      let usuario = model.getUsuarioPorId(id);
+      if (!usuario) {
+        res.status(404).json({ error: 'Usuario no encontrado' });
+      } else {
+        res.json(usuario);
+      }
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+});
+
 
 /* Clientes REST API */
 

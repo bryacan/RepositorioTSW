@@ -95,8 +95,7 @@ export class ClienteVerLibroPresenter extends Presenter {
   // agregar al carro del cliente
   await this.model.addClienteCarroItem(clienteId, { libro: libro._id, cantidad: 1 });
 
-  // guardar cambios en localStorage
-  await this.model.save();    
+  // guardar cambios en localStorage    
   this.mensajesPresenter.mensaje('Libro agregado al carro');
   router.navigate(`./cliente-carro.html`);
   } catch (err) {
@@ -111,7 +110,7 @@ export class ClienteVerLibroPresenter extends Presenter {
     await this.mensajesPresenter.refresh();
     this.carroButton.onclick = event => this.carroClick(event);  
     console.log(this.id);
-    let libro = this.getLibro();
+    let libro = await this.getLibro();
     if (libro) this.libro = libro;
     else console.error(`Libro ${id} not found!`);
 

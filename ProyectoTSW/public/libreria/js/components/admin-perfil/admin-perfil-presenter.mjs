@@ -60,17 +60,9 @@ export class AdminPerfilPresenter extends Presenter {
                 throw new Error("El correo electrónico ya está registrado por otro usuario.");
             }
 
-            const actualizado = this.model.updateUsuario(this.usuarioObject);
-            this.model.save();
+            const actualizado = await this.model.updateUsuario(this.usuarioObject);
 
             libreriaSession.ingreso(actualizado);
-
-            //this.mensajesPresenter.mensaje('Perfil actualizado correctamente');
-            //await this.mensajesPresenter.refresh();
-
-            //setTimeout(() => {
-            //    router.navigate("/libreria/admin-home.html");
-            //}, 1500);
             
             await this.mensajesPresenter.mensaje('Perfil actualizado correctamente');
             router.navigate("/libreria/admin-home.html");
@@ -87,10 +79,8 @@ export class AdminPerfilPresenter extends Presenter {
         await super.refresh();
         await this.mensajesPresenter.refresh();
 
-        this.model.load();
-
-        const usuarioId = libreriaSession.getUsuarioId();
-        this.usuarioActual = this.model.getUsuarioPorId(usuarioId);
+        const usuarioId = await libreriaSession.getUsuarioId();
+        this.usuarioActual = await this.model.getUsuarioPorId(usuarioId);
 
         if (!this.usuarioActual) {
             console.warn("Usuario no encontrado, redirigiendo...");
