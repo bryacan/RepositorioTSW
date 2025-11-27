@@ -215,7 +215,7 @@ export class LibreriaProxy {
     else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
   }
 
-  async removefactura(id) {
+  async removeFactura(id) {
     let response = await fetch(`http://localhost:3000/api/facturas/${id}`,
       { method: 'DELETE' });
     if (response.ok) { return await response.json(); }
