@@ -184,6 +184,46 @@ app.get('/api/clientes/:id', function (req, res, next) {
   }
 });
 
+/* Admins REST API */
+
+app.get('/api/admins', function (req, res) {
+  // console.log('GET /api/admins');
+  try {
+    const admins = model.getAdmins(); // Llama al método para obtener los admins
+    res.json(admins); // Envía la lista de admins como respuesta en formato JSON
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Error al obtener los admins' }); // Manejo de errores
+  }
+});
+
+app.put('/api/admins', function (req, res, next) {
+  try {
+    const nuevosAdmins = req.body;
+    
+    // 1. Limpiar todos los administradores existentes en el modelo
+    let adminsActuales = model.getAdmins();
+    adminsActuales.forEach(admin => {
+        // Eliminar del array principal `model.usuarios`
+        model.usuarios = model.usuarios.filter(u => u._id !== admin._id);
+    });
+
+    // 2. Agregar los nuevos administradores
+    nuevosAdmins.forEach(adminData => {
+        // Asignamos el rol ADMIN para que model.addAdmin() pueda crearlo.
+        adminData.rol = 'ADMIN'; 
+        model.addAdmin(adminData);
+    });
+
+    // 3. Devolver la lista final de administradores
+    res.json(model.getAdmins());
+
+  } catch (err) {
+    console.error("Error en PUT /api/admins:", err.message);
+    res.status(400).json({ message: err.message }); 
+  }
+});
+
 // app.use('/libreria*', (req, res) => {
 //   res.sendFile(path.join(STATIC_DIR, 'public/libreria/index.html'));
 // });

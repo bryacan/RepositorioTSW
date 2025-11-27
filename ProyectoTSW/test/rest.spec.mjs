@@ -10,9 +10,12 @@ import { app } from "../app.mjs";
 // Export crear libro
 import { crearLibro } from "../public/libreria/js/model/seeder.mjs";
 import { crearCliente } from "../public/libreria/js/model/seeder.mjs";
+import { crearAdmin } from "../public/libreria/js/model/seeder.mjs";
 
 const ISBNS = ['978-3-16-148410-0', '978-3-16-148410-1', '978-3-16-148410-2', '978-3-16-148410-3', '978-3-16-148410-4'];
 const C_DNIS = ['00000000C', '00000001C', '00000002C', '00000003C', '00000004C'];
+const A_DNIS = ['00000000A', '00000001A', '00000002A', '00000003A', '00000004A'];
+
 
 describe("REST libreria", function () {
   describe("libros", function () {
@@ -324,6 +327,54 @@ describe("REST libreria", function () {
       });
 
       await Promise.all(responses);
+      requester.close();
+    });        
+  });
+
+  describe("administradores", function () {
+    // NUEVO BLOQUE beforeEach: Limpia los administradores usando el endpoint REST
+    beforeEach(async function () {
+        let requester = chai.request.execute(app).keepOpen();
+        let request = requester.put(`${URL}/admins`);
+        let response = await request.send([]); // Envía un array vacío para resetear
+        assert.equal(response.status, 200, "Falló la limpieza de administradores (PUT /api/admins)");
+        requester.close();
+    });    
+    // Test para el método GET [getAdmins()]
+    it(`GET ${URL}/admins`, async () => {
+      let requester = chai.request.execute(app).keepOpen();
+
+      // Verificar estado inicial vacío  
+      let request = requester.get(`${URL}/admins`);
+      let response = await request.send();
+      assert.equal(response.status, 200);
+      assert.isTrue(response.ok);
+      let admins = response.body;
+      assert.equal(0, admins.length);
+
+      // Agregar admins de prueba
+      let admins_esperados = A_DNIS.map(dni => crearAdmin(dni));
+      request = requester.put(`${URL}/admins`);
+      await request.send(admins_esperados);
+
+      // Obtener admins
+      request = requester.get(`${URL}/admins`);
+      response = await request.send();
+      assert.equal(response.status, 200);
+      assert.isTrue(response.ok);
+      admins = response.body;
+
+      // Verificar datos
+      assert.equal(admins_esperados.length, admins.length);
+      admins_esperados.forEach(esperado => {
+        let actual = admins.find(a => a.dni == esperado.dni);
+        assert.equal(esperado.dni, actual.dni, "El DNI no coincide");
+        assert.equal(esperado.nombre, actual.nombre, "El nombre no coincide");
+        assert.equal(esperado.apellidos, actual.apellidos, "Los apellidos no coinciden");
+        assert.equal(esperado.email, actual.email, "El email no coincide");
+        assert.isDefined(actual._id, "El _id no está definido");
+      });
+
       requester.close();
     });        
   });
