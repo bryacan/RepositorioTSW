@@ -290,6 +290,19 @@ app.put('/api/admins', function (req, res, next) {
   }
 });
 
+//no va
+app.post('/api/clientes/:id/carro/items', (req, res) => {
+  // console.log('POST /api/clientes/:id/carro/items');
+    const id = req.params.id;
+    const item = req.body;
+    // console.log("POST (carro/items) req.body", req.body);
+    try {
+        res.json(model.addClienteCarroItem({ _id: id }, item));
+    } catch (error) {
+        res.status(400).json({ error: error.message });
+    }
+});
+
 // app.use('/libreria*', (req, res) => {
 //   res.sendFile(path.join(STATIC_DIR, 'public/libreria/index.html'));
 // });

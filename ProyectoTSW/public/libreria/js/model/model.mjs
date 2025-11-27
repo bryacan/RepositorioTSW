@@ -167,7 +167,6 @@ export class Libreria {
   addClienteCarroItem(id, item) {
     item.libro = this.getLibroPorId(item.libro);
     item = this.getClientePorId(id).addCarroItem(item);
-    this.save();
     return item;
   }
 

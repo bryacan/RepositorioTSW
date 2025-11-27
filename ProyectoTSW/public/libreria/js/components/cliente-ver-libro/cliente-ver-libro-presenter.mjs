@@ -26,7 +26,7 @@ export class ClienteVerLibroPresenter extends Presenter {
     return this.model.getLibroPorId(this.id);
   }
 
-  set libro(libro) {    
+  set libro(libro) {
     this.isbn = libro.isbn;
     this.titulo = libro.titulo;
     this.autores = libro.autores;
@@ -86,35 +86,35 @@ export class ClienteVerLibroPresenter extends Presenter {
   }
 
   async carroClick(event) {
-  event.preventDefault();
-  try {
-  const clienteId = libreriaSession.getUsuarioId(); // obtiene el ID del usuario logueado
-  const libro = this.getLibro(); // el libro actual mostrado
-  if (!libro) throw new Error("Libro no encontrado");
+    event.preventDefault();
+    try {
+      const clienteId = await libreriaSession.getUsuarioId(); // obtiene el ID del usuario logueado
+      const libro = await this.getLibro(); // el libro actual mostrado
+      if (!libro) throw new Error("Libro no encontrado");
 
-  // agregar al carro del cliente
-  await this.model.addClienteCarroItem(clienteId, { libro: libro._id, cantidad: 1 });
+      // agregar al carro del cliente
+      await this.model.addClienteCarroItem(clienteId, libro._id);
 
-  // guardar cambios en localStorage    
-  this.mensajesPresenter.mensaje('Libro agregado al carro');
-  router.navigate(`./cliente-carro.html`);
-  } catch (err) {
-  console.log(err);
-  this.mensajesPresenter.error(err.message);
-  await this.mensajesPresenter.refresh();
+      // guardar cambios en localStorage    
+      this.mensajesPresenter.mensaje('Libro agregado al carro');
+      router.navigate(`./cliente-carro.html`);
+    } catch (err) {
+      console.log(err);
+      this.mensajesPresenter.error(err.message);
+      await this.mensajesPresenter.refresh();
+    }
   }
-  }  
 
   async refresh() {
     await super.refresh();
     await this.mensajesPresenter.refresh();
-    this.carroButton.onclick = event => this.carroClick(event);  
+    this.carroButton.onclick = event => this.carroClick(event);
     console.log(this.id);
     let libro = await this.getLibro();
     if (libro) this.libro = libro;
     else console.error(`Libro ${id} not found!`);
 
-    document.querySelector('#verLibroTitulo').textContent=`Titulo: ${libro.titulo}`
+    document.querySelector('#verLibroTitulo').textContent = `Titulo: ${libro.titulo}`
 
 
   }
