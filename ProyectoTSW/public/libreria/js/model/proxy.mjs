@@ -148,17 +148,24 @@ export class LibreriaProxy {
     else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
   }
 
+  async registrar(obj) {
+    let response = await fetch('/api/usuarios', {
+      method: 'POST',
+      body: JSON.stringify(obj),
+      headers: { 'Content-Type': 'application/json;charset=utf-8' }
+    });
+    if (response.ok) { return await response.json(); } 
+    else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
+  }
+
   async autenticar(obj) {
     let response = await fetch('/api/usuarios/autenticar', {
       method: 'POST',
       body: JSON.stringify(obj),
       headers: { 'Content-Type': 'application/json;charset=utf-8' }
     });
-    if (response.ok) {
-      return await response.json();
-    } else {
-      throw new Error(`Error ${response.status}: ${response.statusText}`);
-    }
+    if (response.ok) { return await response.json(); } 
+    else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
   }
 
   async addClienteCarroItem(id, item) {
@@ -167,7 +174,7 @@ export class LibreriaProxy {
       body: JSON.stringify({ id, item }),
       headers: { 'Content-Type': 'application/json;charset=utf-8' }
     });
-    if (response.ok) { return await response.json(); } 
+    if (response.ok) { return await response.json(); }
     else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
   }
 
@@ -211,7 +218,7 @@ export class LibreriaProxy {
       body: JSON.stringify(obj),
       headers: { 'Content-Type': 'application/json;charset=utf-8' }
     });
-    if (response.ok) { return await response.json(); } 
+    if (response.ok) { return await response.json(); }
     else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
   }
 
