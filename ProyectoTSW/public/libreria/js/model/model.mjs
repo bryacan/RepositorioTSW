@@ -284,7 +284,7 @@ export class Libreria {
       if (data.lastNumeroFactura) Libreria.lastNumeroFactura = data.lastNumeroFactura;
       // Restaurar libros
       this.libros = data.libros.map(l => {
-        let libro = new Libro();cl
+        let libro = new Libro();
         Object.assign(libro, l);
         return libro;
       });
