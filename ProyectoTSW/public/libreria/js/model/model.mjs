@@ -262,69 +262,74 @@ export class Libreria {
    */  
   
   save() {
-    console.log("✅ Guardando los datos en LocalStorage");
-    const data = {
-      libros: this.libros,
-      usuarios: this.usuarios,
-      lastId: Libreria.lastId,
-      lastNumeroFactura: Libreria.lastNumeroFactura      
-    };
-    localStorage.setItem("libreriaData", JSON.stringify(data));
+      if (typeof localStorage !== 'undefined') { // AÑADIR ESTE IF
+          console.log("✅ Guardando los datos en LocalStorage");
+          const data = {
+            libros: this.libros,
+            usuarios: this.usuarios,
+            lastId: Libreria.lastId,
+            lastNumeroFactura: Libreria.lastNumeroFactura      
+          };
+          localStorage.setItem("libreriaData", JSON.stringify(data));
+      }
+      // Si no estamos en el navegador, no hacemos nada (evita el error)
   }
   
   load() {
-    console.log("Cargando los datos del LocalStorage...");
-    const json = localStorage.getItem("libreriaData");
-    const data = JSON.parse(json);
-    if (data.lastId) Libreria.lastId = data.lastId;
-    if (data.lastNumeroFactura) Libreria.lastNumeroFactura = data.lastNumeroFactura;
-    // Restaurar libros
-    this.libros = data.libros.map(l => {
-      let libro = new Libro();
-      Object.assign(libro, l);
-      return libro;
-    });
+    if (typeof localStorage !== 'undefined') {
+      console.log("Cargando los datos del LocalStorage...");
+      const json = localStorage.getItem("libreriaData");
+      const data = JSON.parse(json);
+      if (data.lastId) Libreria.lastId = data.lastId;
+      if (data.lastNumeroFactura) Libreria.lastNumeroFactura = data.lastNumeroFactura;
+      // Restaurar libros
+      this.libros = data.libros.map(l => {
+        let libro = new Libro();cl
+        Object.assign(libro, l);
+        return libro;
+      });
 
-    // Restaurar usuarios (clientes y admins)
-    this.usuarios = data.usuarios.map(u => {
-      let usuario;
-      if (u.rol === ROL.CLIENTE) {
-        usuario = new Cliente();
-        Object.assign(usuario, u);
-        // reconstruir el carro del cliente
-        if (u.carro) {
-          usuario.carro = new Carro();
-          usuario.carro.items = u.carro.items.map(it => {
-            let item = new Item();
-            Object.assign(item, it);
-            return item;
+      // Restaurar usuarios (clientes y admins)
+      this.usuarios = data.usuarios.map(u => {
+        let usuario;
+        if (u.rol === ROL.CLIENTE) {
+          usuario = new Cliente();
+          Object.assign(usuario, u);
+          // reconstruir el carro del cliente
+          if (u.carro) {
+            usuario.carro = new Carro();
+            usuario.carro.items = u.carro.items.map(it => {
+              let item = new Item();
+              Object.assign(item, it);
+              return item;
+            });
+            usuario.carro.calcular();
+          }
+        // 🔹 Reconstruir las facturas del cliente
+        if (u.factura && Array.isArray(u.factura)) {
+          usuario.factura = u.factura.map(f => {
+            let factura = new Factura();
+            Object.assign(factura, f);
+            factura.items = (f.items || []).map(i => {
+              let item = new Item();
+              Object.assign(item, i);
+              return item;
+            });
+            return factura;
           });
-          usuario.carro.calcular();
+        } else {
+          usuario.factura = [];
+        }        
+        } else if (u.rol === ROL.ADMIN) {
+          usuario = new Administrador();
+          Object.assign(usuario, u);
+        } else {
+          usuario = new Usuario();
+          Object.assign(usuario, u);
         }
-      // 🔹 Reconstruir las facturas del cliente
-      if (u.factura && Array.isArray(u.factura)) {
-        usuario.factura = u.factura.map(f => {
-          let factura = new Factura();
-          Object.assign(factura, f);
-          factura.items = (f.items || []).map(i => {
-            let item = new Item();
-            Object.assign(item, i);
-            return item;
-          });
-          return factura;
-        });
-      } else {
-        usuario.factura = [];
-      }        
-      } else if (u.rol === ROL.ADMIN) {
-        usuario = new Administrador();
-        Object.assign(usuario, u);
-      } else {
-        usuario = new Usuario();
-        Object.assign(usuario, u);
-      }
-      return usuario;
-    });
+        return usuario;
+      });
+    }
   }
 }
 
