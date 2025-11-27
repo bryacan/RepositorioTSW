@@ -396,4 +396,81 @@ describe("REST libreria", function () {
     });        
   });
 
+  describe("usuarios (registro + autenticar)", function () {
+    // Limpia usuarios (clientes y admins) antes de cada test
+    beforeEach(async function () {
+      // Limpiamos clientes y admins usando los PUT existentes
+      let requester = chai.request.execute(app).keepOpen();
+      await requester.put(`${URL}/clientes`).send([]);
+      await requester.put(`${URL}/admins`).send([]);
+      requester.close();
+    });
+
+    it(`POST ${URL}/usuarios registra cliente y admin`, async () => {
+      let requester = chai.request.execute(app).keepOpen();
+
+      const cliente = {
+        dni: "99999999C",
+        nombre: "ClienteTest",
+        apellidos: "Apellidos",
+        email: "cliente@test.com",
+        password: "1234",
+        rol: "CLIENTE"
+      };
+
+      const admin = {
+        dni: "88888888A",
+        nombre: "AdminTest",
+        apellidos: "Apellidos",
+        email: "admin@test.com",
+        password: "admin",
+        rol: "ADMIN"
+      };
+
+      let res = await requester.post(`${URL}/usuarios`).send(cliente);
+      assert.equal(res.status, 200);
+      assert.equal(res.body.email, cliente.email);
+      assert.isDefined(res.body._id);
+
+      res = await requester.post(`${URL}/usuarios`).send(admin);
+      assert.equal(res.status, 200);
+      assert.equal(res.body.email, admin.email);
+      assert.isDefined(res.body._id);
+
+      requester.close();
+    });
+
+    it(`POST ${URL}/usuarios/autenticar autentica correctamente y falla con mal pass o usuario`, async () => {
+      let requester = chai.request.execute(app).keepOpen();
+
+      const cliente = {
+        dni: "77777777C",
+        nombre: "ClienteAuth",
+        apellidos: "Apellidos",
+        email: "cliente.auth@test.com",
+        password: "passcliente",
+        rol: "CLIENTE"
+      };
+
+      // registrar
+      let res = await requester.post(`${URL}/usuarios`).send(cliente);
+      assert.equal(res.status, 200);
+
+      // autenticar OK
+      res = await requester.post(`${URL}/usuarios/autenticar`).send({ email: cliente.email, password: cliente.password, rol: "CLIENTE" });
+      assert.equal(res.status, 200);
+      assert.equal(res.body.email, cliente.email);
+
+      // autenticar mal pass
+      res = await requester.post(`${URL}/usuarios/autenticar`).send({ email: cliente.email, password: "wrong", rol: "CLIENTE" });
+      assert.equal(res.status, 401);
+
+      // autenticar usuario no existente
+      res = await requester.post(`${URL}/usuarios/autenticar`).send({ email: "noexiste@test.com", password: "x", rol: "CLIENTE" });
+      assert.equal(res.status, 401);
+
+      requester.close();
+    });
+  });
+
 });      
