@@ -74,15 +74,14 @@ export class ClienteCarroPresenter extends Presenter {
 
         try {
           if (nuevaCantidad <= 0) {
-            // 🗑 Si llega a 0, eliminar el ítem
-            this.cliente.borrarCarroItem(index);
+            // Si llega a 0, eliminar el ítem
+            await this.cliente.borrarCarroItem(index);
           } else {
-            // 🔄 Actualizar cantidad
-            this.cliente.setCarroItemCantidad(index, nuevaCantidad);
+            // Actualizar cantidad
+            await this.cliente.setCarroItemCantidad(index, nuevaCantidad);
           }
 
-          // 💾 Guardar y refrescar
-          await this.model.save();
+          // Guardar y refrescar
           this.mensajesPresenter.mensaje("Carro actualizado.");
           await this.mensajesPresenter.refresh();
           this.renderCarro();
