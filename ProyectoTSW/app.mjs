@@ -110,6 +110,48 @@ app.post('/api/usuarios', function (req, res, next) {
   }
 })
 
+app.get('/api/clientes', function (req, res) {
+  // console.log('GET /api/clientes');
+  try {
+    const clientes = model.getClientes(); // Llama al método para obtener los clientes
+    console.log("API GET CLIENTES:", clientes);
+    res.json(clientes); // Envía la lista de clientes como respuesta en formato JSON 
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Error al obtener los clientes' }); // Manejo de errores
+  }
+});
+
+app.put('/api/clientes', function (req, res, next) {
+  try {
+    const nuevosClientes = req.body;
+    
+    // 1. Limpiar todos los clientes existentes en el modelo
+    let clientesActuales = model.getClientes();
+    clientesActuales.forEach(cliente => {
+        // La forma más segura de "eliminar" es filtrar el array principal `model.usuarios`
+        model.usuarios = model.usuarios.filter(u => u._id !== cliente._id);
+    });
+
+    // 2. Agregar los nuevos clientes (esto les asignará nuevos _id)
+    nuevosClientes.forEach(clienteData => {
+        // Tu función addCliente en model.mjs hace la validación y asigna el ID.
+        // Asignamos el rol CLIENTE para asegurar que se use addCliente en el modelo,
+        // ya que `registrar` que usas, lo haría.
+        clienteData.rol = 'CLIENTE'; 
+        model.addCliente(clienteData);
+    });
+
+    // 3. Devolver la lista final de clientes
+    res.json(model.getClientes());
+
+  } catch (err) {
+    console.error("Error en PUT /api/clientes:", err.message);
+    // Si hay un error (ej. DNI repetido, error en model.addCliente), devolvemos 400
+    res.status(400).json({ message: err.message }); 
+  }
+});
+
 // app.use('/libreria*', (req, res) => {
 //   res.sendFile(path.join(STATIC_DIR, 'public/libreria/index.html'));
 // });

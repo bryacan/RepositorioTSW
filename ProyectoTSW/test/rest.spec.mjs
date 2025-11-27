@@ -9,8 +9,10 @@ import { app } from "../app.mjs";
 
 // Export crear libro
 import { crearLibro } from "../public/libreria/js/model/seeder.mjs";
+import { crearCliente } from "../public/libreria/js/model/seeder.mjs";
 
 const ISBNS = ['978-3-16-148410-0', '978-3-16-148410-1', '978-3-16-148410-2', '978-3-16-148410-3', '978-3-16-148410-4'];
+const C_DNIS = ['00000000C', '00000001C', '00000002C', '00000003C', '00000004C'];
 
 describe("REST libreria", function () {
   describe("libros", function () {
@@ -207,4 +209,53 @@ describe("REST libreria", function () {
     });
 
   });
+
+  describe("clientes", function () {
+    // NUEVO BLOQUE beforeEach: Limpia los clientes usando el endpoint REST
+    beforeEach(async function () {
+        let requester = chai.request.execute(app).keepOpen();
+        let request = requester.put(`${URL}/clientes`);
+        let response = await request.send([]); // Envía un array vacío para resetear
+        assert.equal(response.status, 200, "Falló la limpieza de clientes (PUT /api/clientes)");
+        requester.close();
+    });
+
+    it(`GET ${URL}/clientes`, async () => {
+      let requester = chai.request.execute(app).keepOpen();
+      // Verificar estado inicial vacío  
+      let request = requester.get(`${URL}/clientes`);
+      let response = await request.send();
+      assert.equal(response.status, 200);
+      assert.isTrue(response.ok);
+      let clientes = response.body;
+      assert.equal(0, clientes.length);
+
+      // Agregar clientes de prueba
+      let clientes_esperados = C_DNIS.map(dni => crearCliente(dni));
+      request = requester.put(`${URL}/clientes`);
+      await request.send(clientes_esperados);
+
+      // Obtener clientes
+      request = requester.get(`${URL}/clientes`);
+      response = await request.send();
+      assert.equal(response.status, 200);
+      assert.isTrue(response.ok);
+      clientes = response.body;
+
+      // Verificar datos
+      // console.log("Clientes esperados", clientes_esperados.length, "Clientes", clientes.length);
+      assert.equal(clientes_esperados.length, clientes.length);
+      clientes_esperados.forEach(esperado => {
+        let actual = clientes.find(c => c.dni == esperado.dni);
+        assert.equal(esperado.dni, actual.dni, "El DNI no coincide");
+        assert.equal(esperado.nombre, actual.nombre, "El nombre no coincide");
+        assert.equal(esperado.apellidos, actual.apellidos, "Los apellidos no coinciden");
+        assert.equal(esperado.email, actual.email, "El email no coincide");
+        assert.isDefined(actual._id, "El _id no está definido");
+      });
+
+      requester.close();
+    });
+  });
+
 });      
