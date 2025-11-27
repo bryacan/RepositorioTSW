@@ -13,6 +13,19 @@ export class LibreriaProxy {
     else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
   }
 
+  async registrar(obj) {
+    let response = await fetch('/api/usuarios', {
+      method: 'POST',
+      body: JSON.stringify(obj),
+      headers: { 'Content-Type': 'application/json;charset=utf-8' }
+    });
+    if (response.ok) {
+      return await response.json();
+    } else {
+      throw new Error(`Error ${response.status}: ${response.statusText}`);
+    }
+  }
+    
   async addLibro(obj) {
     let response = await fetch('http://localhost:3000/api/libros', {
       method: 'POST', body: JSON.stringify(obj),
