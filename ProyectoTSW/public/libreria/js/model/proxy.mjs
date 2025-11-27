@@ -187,8 +187,40 @@ export class LibreriaProxy {
     else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
   }
 
-  
+  async getFacturas() {
+    let response = await fetch(`http://localhost:3000/api/facturas`);
+    if (response.ok) { return await response.json(); }
+    else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
+  }
 
+  async getFacturasPorId(id) {
+    let response = await fetch(`http://localhost:3000/api/facturas/${id}`);
+    if (response.ok) { return await response.json(); }
+    else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
+  }
+
+  async getFacturasPorNumero(numero) {
+    let response = await fetch(`http://localhost:3000/api/facturas/${numero}`);
+    if (response.ok) { return await response.json(); }
+    else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
+  }
+
+  async facturarCompraCliente(obj) {
+    let response = await fetch(`http://localhost:3000/api/facturas/`, {
+      method: 'POST',
+      body: JSON.stringify(obj),
+      headers: { 'Content-Type': 'application/json;charset=utf-8' }
+    });
+    if (response.ok) { return await response.json(); } 
+    else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
+  }
+
+  async removefactura(id) {
+    let response = await fetch(`http://localhost:3000/api/facturas/${id}`,
+      { method: 'DELETE' });
+    if (response.ok) { return await response.json(); }
+    else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
+  }
 
 }
 
