@@ -46,19 +46,21 @@ export class AdminPerfilPresenter extends Presenter {
         this.passwordInput.value = u.password ?? "";
     }
 
-    validarEmailDuplicado(email) {
-        const existente = this.model.getUsuarioPorEmail(email);
-        return existente && existente._id !== this.usuarioActual._id;
-    }
+    // validarEmailDuplicado(email) {
+    //     const existente = this.model.getUsuarioPorEmail(email);
+    //     let response = existente && existente._id !== this.usuarioActual._id;
+    //     debugger;
+    //     return response;
+    // }
 
     async guardarClick(event) {
         event.preventDefault();
         try {
-            const nuevoEmail = this.emailInput.value.trim();
-
-            if (this.validarEmailDuplicado(nuevoEmail)) {
-                throw new Error("El correo electrónico ya está registrado por otro usuario.");
-            }
+            // const nuevoEmail = this.emailInput.value;
+            // if (await this.validarEmailDuplicado(nuevoEmail)) {
+            //     console.log("Email duplicado detectado");
+            //     throw new Error("El correo electrónico ya está registrado por otro usuario.");
+            // }
 
             const actualizado = await this.model.updateUsuario(this.usuarioObject);
 
@@ -70,6 +72,7 @@ export class AdminPerfilPresenter extends Presenter {
         } catch (err) {
             console.error(err);
             this.mensajesPresenter.error("Error al guardar el perfil: " + err.message);
+            console.log("pasa por aquí");
             await this.mensajesPresenter.refresh();
         }
     }

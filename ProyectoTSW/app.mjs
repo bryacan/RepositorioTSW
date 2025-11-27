@@ -87,6 +87,20 @@ app.post('/api/libros', function (req, res, next) {
 
 /* Usuarios REST API */
 
+app.put('/api/usuarios/:id', function (req, res, next) {
+  let id = req.params.id;
+  if (!id) res.status(500).json({ error: 'ID no definido' });
+  else {
+    let usuario = model.getUsuarioPorId(id);
+    if (!usuario) res.status(404).json({ error: 'Usuario no encontrado' });
+    else {
+      usuario = Object.assign(usuario, req.body);
+      model.updateUsuario(usuario);
+      res.json(model.getUsuarioPorId(id));
+    }
+  }
+});
+
 app.post('/api/usuarios/autenticar', function (req, res, next) {
   console.log('/api/usuarios/autenticar')
   console.log(req.body)
@@ -131,6 +145,24 @@ app.get('/api/usuarios/:id', function (req, res, next) {
   }
 });
 
+app.get('/api/usuarios/:email', function (req, res, next) {
+  // console.log('GET /api/clientes/:id');
+  let email = req.params.email;
+  if (!email) {
+    res.status(400).json({ error: 'email no definido' });
+  } else {
+    try {
+      let usuario = model.getUsuarioPorEmail(email);
+      if (!usuario) {
+        res.status(404).json({ error: 'Usuario no encontrado' });
+      } else {
+        res.json(usuario);
+      }
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+});
 
 /* Clientes REST API */
 
