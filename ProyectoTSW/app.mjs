@@ -110,6 +110,8 @@ app.post('/api/usuarios', function (req, res, next) {
   }
 })
 
+/* Clientes REST API */
+
 app.get('/api/clientes', function (req, res) {
   // console.log('GET /api/clientes');
   try {
@@ -149,6 +151,36 @@ app.put('/api/clientes', function (req, res, next) {
     console.error("Error en PUT /api/clientes:", err.message);
     // Si hay un error (ej. DNI repetido, error en model.addCliente), devolvemos 400
     res.status(400).json({ message: err.message }); 
+  }
+});
+
+app.post('/api/clientes', function (req, res, next) {
+  // console.log('POST /api/clientes');
+  try {
+    let usuario = model.addCliente(req.body);
+    res.json(usuario);
+  } catch (err) {
+    console.error(err);
+    res.status(401).json({ message: err.message })
+  }
+})
+
+app.get('/api/clientes/:id', function (req, res, next) {
+  // console.log('GET /api/clientes/:id');
+  let id = req.params.id;
+  if (!id) {
+    res.status(400).json({ error: 'ID no definido' });
+  } else {
+    try {
+      let cliente = model.getClientePorId(id);
+      if (!cliente) {
+        res.status(404).json({ error: 'Cliente no encontrado' });
+      } else {
+        res.json(cliente);
+      }
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
   }
 });
 

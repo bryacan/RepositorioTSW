@@ -256,6 +256,76 @@ describe("REST libreria", function () {
 
       requester.close();
     });
+
+    it(`POST ${URL}/clientes`, async () => {
+      let requester = chai.request.execute(app).keepOpen();
+
+      // Verificar estado inicial
+      let request = requester.get(`${URL}/clientes`);
+      let response = await request.send();
+      assert.equal(response.status, 200);
+      assert.isTrue(response.ok);
+      let clientes = response.body;
+      assert.equal(0, clientes.length);
+
+      // Agregar clientes iniciales
+      let clientes_esperados = C_DNIS.map(dni => crearCliente(dni));
+      request = requester.put(`${URL}/clientes`);
+      await request.send(clientes_esperados);
+
+      // Agregar nuevo cliente
+      let nuevo_cliente = crearCliente('00000005C');
+      request = requester.post(`${URL}/clientes`);
+      response = await request.send(nuevo_cliente);
+
+      // Verificar respuesta
+      assert.equal(response.status, 200);
+      assert.isTrue(response.ok);
+      let actual = response.body;
+      assert.equal(nuevo_cliente.dni, actual.dni, "El DNI no coincide");
+      assert.equal(nuevo_cliente.nombre, actual.nombre, "El nombre no coincide");
+      assert.equal(nuevo_cliente.apellidos, actual.apellidos, "Los apellidos no coinciden");
+      assert.equal(nuevo_cliente.email, actual.email, "El email no coincide");
+      assert.isDefined(actual._id, "El _id no está definido");
+
+      requester.close();
+    });
+    
+    it(`GET ${URL}/clientes/:id`, async () => {
+      let requester = chai.request.execute(app).keepOpen();
+
+      // Verificar estado inicial
+      let request = requester.get(`${URL}/clientes`);
+      let response = await request.send();
+      assert.equal(response.status, 200);
+      assert.isTrue(response.ok);
+      let clientes = response.body;
+      assert.equal(0, clientes.length);
+
+      // Agregar clientes
+      let clientes_esperados = C_DNIS.map(dni => crearCliente(dni));
+      request = requester.put(`${URL}/clientes`);
+      response = await request.send(clientes_esperados);
+      assert.equal(response.status, 200);
+      clientes = response.body;
+
+      // Verificar cada cliente por id
+      let responses = clientes.map(async esperado => {
+        request = requester.get(`${URL}/clientes/${esperado._id}`);
+        response = await request.send();
+        assert.equal(response.status, 200);
+        assert.isTrue(response.ok);
+        let actual = response.body;
+        assert.equal(esperado.dni, actual.dni, "El DNI no coincide");
+        assert.equal(esperado.nombre, actual.nombre, "El nombre no coincide");
+        assert.equal(esperado.apellidos, actual.apellidos, "Los apellidos no coinciden"); 
+        assert.equal(esperado.email, actual.email, "El email no coincide");
+        assert.equal(esperado._id, actual._id, "El _id no coincide");
+      });
+
+      await Promise.all(responses);
+      requester.close();
+    });        
   });
 
 });      
