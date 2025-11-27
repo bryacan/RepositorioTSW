@@ -328,7 +328,24 @@ describe("REST libreria", function () {
 
       await Promise.all(responses);
       requester.close();
-    });        
+    });
+    
+  it(`GET ${URL}/clientes?email= busca por email`, async () => {
+        let requester = chai.request.execute(app).keepOpen();
+
+        const clienteEsperado = crearCliente("EMAIL-BUSCAR");
+        clienteEsperado.email = "test@busqueda.com";
+        await requester.put(`${URL}/clientes`).send([clienteEsperado]);
+
+        let res = await requester
+          .get(`${URL}/clientes`)
+          .query({ email: "test@busqueda.com" });
+
+        assert.equal(res.status, 200);
+        assert.equal(res.body.email, clienteEsperado.email, "El email del cliente encontrado no coincide");
+
+        requester.close();
+      });    
   });
 
   describe("administradores", function () {

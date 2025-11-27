@@ -115,12 +115,24 @@ app.post('/api/usuarios', function (req, res, next) {
 app.get('/api/clientes', function (req, res) {
   // console.log('GET /api/clientes');
   try {
-    const clientes = model.getClientes(); // Llama al método para obtener los clientes
+    const { email, dni } = req.query; // <-- Obtener los parámetros de consulta
+
+    // 1. Búsqueda por Email
+    if (email) {
+      const cliente = model.getClientePorEmail(email);
+      return cliente
+        ? res.json(cliente) 
+        : res.status(404).json({ error: "Cliente no encontrado por email" });
+    }
+    
+    // 3. Devolver todos los clientes (comportamiento original)
+    const clientes = model.getClientes(); 
     console.log("API GET CLIENTES:", clientes);
-    res.json(clientes); // Envía la lista de clientes como respuesta en formato JSON 
+    res.json(clientes); 
+
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Error al obtener los clientes' }); // Manejo de errores
+    res.status(500).json({ message: 'Error al obtener los clientes' }); 
   }
 });
 
