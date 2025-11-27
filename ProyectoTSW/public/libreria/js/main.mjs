@@ -3,6 +3,8 @@ import { model } from "./model/model.mjs";
 import { router } from "./commons/router.mjs";
 import { proxy } from "./model/proxy.mjs";
 
+//http://localhost:3000/libreria/test/proxy-test.html
+
 // Import presenters
 import { InvitadoHomePresenter } from "./components/invitado-home/invitado-home-presenter.mjs";
 import { InvitadoVerLibroPresenter } from "./components/invitado-ver-libro/invitado-ver-libro-presenter.mjs";
