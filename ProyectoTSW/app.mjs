@@ -15,6 +15,9 @@ app.use(express.urlencoded({ extended: true }));
 
 /* API REST */
 
+//////////////* Libros REST API *////////////////
+
+//probado en postman
 app.get('/api/libros', (req, res) => {
   const { isbn, titulo } = req.query;
 
@@ -41,6 +44,7 @@ app.put('/api/libros', function (req, res, next) {
   res.json(model.getLibros());
 });
 
+//probado en postman
 app.get('/api/libros/:id', function (req, res, next) {
   let id = req.params.id;
   if (!id) res.status(400).json({ error: 'Id no definido' });
@@ -85,7 +89,7 @@ app.post('/api/libros', function (req, res, next) {
   res.json(libro);
 });
 
-/* Usuarios REST API */
+//////////////* Usuarios REST API *////////////////
 
 app.put('/api/usuarios/:id', function (req, res, next) {
   let id = req.params.id;
@@ -126,6 +130,7 @@ app.post('/api/usuarios', function (req, res, next) {
   }
 })
 
+//probado en postman
 app.get('/api/usuarios/:id', function (req, res, next) {
   // console.log('GET /api/clientes/:id');
   let id = req.params.id;
@@ -145,8 +150,9 @@ app.get('/api/usuarios/:id', function (req, res, next) {
   }
 });
 
+//NO VA en postman, por que coge el mismo path que get por id, hay que poner una ruta diferente como /api/usuarios/email/:email
 app.get('/api/usuarios/:email', function (req, res, next) {
-  // console.log('GET /api/clientes/:id');
+  console.log('Buscando email:');
   let email = req.params.email;
   if (!email) {
     res.status(400).json({ error: 'email no definido' });
@@ -154,7 +160,7 @@ app.get('/api/usuarios/:email', function (req, res, next) {
     try {
       let usuario = model.getUsuarioPorEmail(email);
       if (!usuario) {
-        res.status(404).json({ error: 'Usuario no encontrado' });
+        res.status(404).json({ error: 'Email no encontrado' });
       } else {
         res.json(usuario);
       }
