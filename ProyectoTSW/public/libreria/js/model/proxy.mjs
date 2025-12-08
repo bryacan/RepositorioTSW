@@ -208,15 +208,21 @@ export class LibreriaProxy {
       else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
   }
 
-  //NO funciona
+  // CORREGIDO
   async setClienteCarroItemCantidad(id, index, cantidad) {
-    let response = await fetch('http://localhost:3000/api/clientes/${id}/carro/items/:index', {
+    // IMPORTANTE: Usar comillas invertidas ` ` para que ${id} e ${index} funcionen
+    let response = await fetch(`http://localhost:3000/api/clientes/${id}/carro/items/${index}`, {
       method: 'PUT',
-      body: JSON.stringify(id, index, cantidad),
+      // IMPORTANTE: Enviar un objeto JSON con la propiedad cantidad
+      body: JSON.stringify({ cantidad: cantidad }), 
       headers: { 'Content-Type': 'application/json;charset=utf-8' }
     });
-    if (response.ok) { return await response.json(); }
-    else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
+
+    if (response.ok) { 
+        return await response.json(); 
+    } else { 
+        throw new Error(`Error ${response.status}: ${response.statusText}`); 
+    }
   }
 
   //NO funciona

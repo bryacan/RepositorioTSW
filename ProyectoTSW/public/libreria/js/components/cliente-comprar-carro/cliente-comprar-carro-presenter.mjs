@@ -1,14 +1,14 @@
 import { Presenter } from "../../commons/presenter.mjs";
-import { model } from "../../model/model.mjs";
 import { libreriaSession } from "../../commons/libreria-session.mjs";
 import { MensajesPresenter } from "../mensajes/mensajes-presenter.mjs";
 import { router } from "../../commons/router.mjs";
 
 export class ClienteComprarCarroPresenter extends Presenter {
 
-  constructor() {
-    super(model, "cliente-comprar-carro");
-    this.mensajesPresenter = new MensajesPresenter(this.model, 'mensajes', '#mensajesContainer');
+  // 1. CORRECCIÓN: Inyectar model y view en el constructor
+  constructor(model, view) {
+    super(model, view);
+    this.mensajesPresenter = new MensajesPresenter(model, 'mensajes', '#mensajesContainer');
   }
 
   async refresh() {
@@ -16,7 +16,8 @@ export class ClienteComprarCarroPresenter extends Presenter {
     await this.mensajesPresenter.refresh();
 
     try {
-      const clienteId = await libreriaSession.getUsuarioId();
+      const clienteId = libreriaSession.getUsuarioId();
+      // Usamos el Proxy para traer el cliente del servidor
       const cliente = await this.model.getClientePorId(clienteId);
 
       if (!cliente) {
@@ -25,24 +26,31 @@ export class ClienteComprarCarroPresenter extends Presenter {
         return;
       }
 
-      const carro = await cliente.getCarro();
-      if (!carro || carro.items.length === 0) {
+      // 2. CORRECCIÓN: Acceder directamente a la propiedad .carro (es un objeto JSON, no una clase)
+      const carro = cliente.carro;
+      if (!carro || !carro.items || carro.items.length === 0) {
         this.mensajesPresenter.error("El carro está vacío.");
         await this.mensajesPresenter.refresh();
         return;
       }
 
-      document.getElementById("fechaCompra").value = new Date().toLocaleDateString();
-      document.getElementById("dniCliente").value = cliente.dni || "";
-      document.getElementById("direccionCliente").value = cliente.direccion || "";
-      document.getElementById("emailCliente").value = cliente.email || "";
+      // Rellenar formulario
+      const fechaEl = document.getElementById("fechaCompra");
+      const dniEl = document.getElementById("dniCliente");
+      const dirEl = document.getElementById("direccionCliente");
+      const emailEl = document.getElementById("emailCliente");
+
+      if (fechaEl) fechaEl.value = new Date().toLocaleDateString();
+      if (dniEl) dniEl.value = cliente.dni || "";
+      if (dirEl) dirEl.value = cliente.direccion || "";
+      if (emailEl) emailEl.value = cliente.email || "";
 
       const tbody = document.getElementById("detalleCompraItems");
       const ivaEl = document.getElementById("iva");
       const totalEl = document.getElementById("total");
       tbody.innerHTML = "";
 
-      // 🔹 Mostrar cada ítem del carro
+      // 🔹 Mostrar items
       carro.items.forEach((item, index) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -62,32 +70,31 @@ export class ClienteComprarCarroPresenter extends Presenter {
         tbody.appendChild(tr);
       });
 
-      // 🔹 Mostrar totales iniciales
+      // 🔹 Totales
       ivaEl.textContent = libreriaSession.formatearMoneda(carro.iva);
       totalEl.textContent = libreriaSession.formatearMoneda(carro.total);
 
-      // ✅ Escuchar cambios en las cantidades
+      // ✅ Eventos cantidades
       tbody.querySelectorAll(".cantidadInput").forEach(input => {
-        input.addEventListener("change", (e) => {
+        input.addEventListener("change", async (e) => {
           const index = parseInt(e.target.dataset.index);
           const nuevaCantidad = parseInt(e.target.value) || 0;
 
           try {
+            // 3. CORRECCIÓN: Llamar al Proxy, no al objeto cliente
             if (nuevaCantidad <= 0) {
-              // 🗑 Eliminar el ítem si la cantidad es 0
-              cliente.borrarCarroItem(index);
+               // Si tu proxy no tiene remove, usa set con 0 o implementa remove
+               await this.model.setClienteCarroItemCantidad(clienteId, index, 0);
             } else {
-              // 🔄 Actualizar cantidad
-              cliente.setCarroItemCantidad(index, nuevaCantidad);
+               await this.model.setClienteCarroItemCantidad(clienteId, index, nuevaCantidad);
             }
-
-            carro.calcular();
-
-            // 🔁 Refrescar vista después de eliminar o actualizar
+            
+            // Recargar para ver los nuevos cálculos del servidor
             this.refresh();
 
           } catch (err) {
             this.mensajesPresenter.error(err.message);
+            await this.mensajesPresenter.refresh();
           }
         });
       });
@@ -102,6 +109,7 @@ export class ClienteComprarCarroPresenter extends Presenter {
       }
 
     } catch (error) {
+      console.error(error);
       this.mensajesPresenter.error(error.message);
       await this.mensajesPresenter.refresh();
     }
@@ -110,7 +118,9 @@ export class ClienteComprarCarroPresenter extends Presenter {
   }
 
   async pagar(cliente) {
-    const razonSocial = document.getElementById("razonSocial").value.trim();
+    const razonSocialInput = document.getElementById("razonSocial");
+    const razonSocial = razonSocialInput ? razonSocialInput.value.trim() : "";
+    
     if (!razonSocial) {
       this.mensajesPresenter.error("Debe ingresar una razón social para la factura.");
       await this.mensajesPresenter.refresh();
@@ -118,7 +128,8 @@ export class ClienteComprarCarroPresenter extends Presenter {
     }
 
     try {
-      this.model.facturarCompraCliente({
+      // 4. CORRECCIÓN: Llamada al proxy para facturar
+      await this.model.facturarCompraCliente({
         cliente: cliente._id,
         razonSocial: razonSocial,
         fecha: new Date().toLocaleDateString(),
@@ -128,10 +139,11 @@ export class ClienteComprarCarroPresenter extends Presenter {
       });
 
       this.mensajesPresenter.mensaje("✅ Compra realizada correctamente.");
+      // Redirigir tras un breve instante o directamente
       router.navigate("/libreria/cliente-home.html");
 
-
     } catch (err) {
+      console.error(err);
       this.mensajesPresenter.error("❌ " + err.message);
       await this.mensajesPresenter.refresh();
     }

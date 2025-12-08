@@ -9,12 +9,6 @@ export class ClienteComprasPresenter extends Presenter {
     this.mensajesPresenter = new MensajesPresenter(this.model, "mensajes", "#mensajes");
   }
 
-  get facturasRepo() {
-    const id = libreriaSession.getUsuarioId();     // obtenemos el id del cliente logueado
-    const cliente = this.model.getClientePorId(id); // recuperamos el cliente desde el modelo
-    return cliente?.factura ?? [];                 // devolvemos sus facturas
-  }
-
   get comprasBody() {
     return document.querySelector("#comprasBody");
   }
@@ -34,60 +28,68 @@ export class ClienteComprasPresenter extends Presenter {
       return;
     }
 
-    const facturas = this.facturasRepo?.getAll
-      ? this.facturasRepo.getAll()
-      : this.facturasRepo ?? [];
+    try {
+      // 1. CORRECCIÓN: Obtener el cliente de forma asíncrona
+      const id = libreriaSession.getUsuarioId();
+      const cliente = await this.model.getClientePorId(id);
 
-    if (!facturas || facturas.length === 0) {
-      this.mensajesPresenter.error("No se encontraron facturas registradas.");
-      await this.mensajesPresenter.refresh();
-      return;
-    }
+      // 2. Extraer las facturas del cliente (o array vacío si no tiene)
+      // ... (código anterior donde obtienes las facturas) ...
+      
+      const facturas = cliente?.factura ?? [];
 
-    const facturasCliente = facturas.filter(
-      (f) => 
-        String(f.clienteId) === String(this.usuarioId) ||
-        String(f.cliente?._id) === String(this.usuarioId)
-    );
+      if (facturas.length === 0) {
+        // CAMBIO: Usamos el presenter para mostrar el error en la caja roja de arriba
+        this.mensajesPresenter.error("No se encontraron facturas registradas.");
+        await this.mensajesPresenter.refresh();
+        
+        // Limpiamos la tabla por si acaso
+        this.comprasBody.innerHTML = "";
+        this.totalGeneralElement.textContent = "0,00";
+        return;
+      }
 
-    if (facturasCliente.length === 0) {
-      this.mensajesPresenter.error("No hay facturas asociadas a este cliente.");
-      await this.mensajesPresenter.refresh();
-      return;
-    }
+      // ... (resto del código para pintar las filas) ...
 
-    this.comprasBody.innerHTML = "";
-    let totalGeneral = 0;
+      this.comprasBody.innerHTML = "";
+      let totalGeneral = 0;
 
-    facturasCliente.forEach((factura) => {
-      const numero = factura.numero; 
-      const fecha = factura.fecha ?? "-";
-      const total = Number(factura.total ?? 0);
-      totalGeneral += total;
+      // 3. Iterar y pintar
+      facturas.forEach((factura) => {
+        const numero = factura.numero; 
+        const fecha = factura.fecha ?? "-";
+        const total = Number(factura.total ?? 0);
+        totalGeneral += total;
 
-      const row = document.createElement("tr");
-      row.innerHTML = `
-        <td>${numero}</td>
-        <td>${fecha}</td>
-        <td>${total.toFixed(2)}</td>
-        <td>
-          <button class="boton ver-factura" data-id="${factura._id ?? factura.id}">
-            Ver
-          </button>
-        </td>
-      `;
-      this.comprasBody.appendChild(row);
-    });
-
-    this.totalGeneralElement.textContent = totalGeneral.toFixed(2);
-
-    // 👁️ Botones "Ver"
-    this.comprasBody.querySelectorAll(".ver-factura").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        const idFactura = e.target.dataset.id;
-        libreriaSession.setCompraSeleccionadaId(idFactura);
-        router.navigate("/libreria/cliente-ver-compra.html");
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${numero}</td>
+          <td>${fecha}</td>
+          <td>${libreriaSession.formatearMoneda(total)}</td>
+          <td>
+            <button class="boton ver-factura" data-id="${factura._id ?? factura.id}">
+              Ver
+            </button>
+          </td>
+        `;
+        this.comprasBody.appendChild(row);
       });
-    });
+
+      this.totalGeneralElement.textContent = libreriaSession.formatearMoneda(totalGeneral);
+
+      // 4. Asignar eventos a los botones
+      this.comprasBody.querySelectorAll(".ver-factura").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const idFactura = e.target.dataset.id;
+          libreriaSession.setCompraSeleccionadaId(idFactura);
+          router.navigate("/libreria/cliente-ver-compra.html");
+        });
+      });
+
+    } catch (err) {
+      console.error(err);
+      this.mensajesPresenter.error("Error cargando facturas: " + err.message);
+      await this.mensajesPresenter.refresh();
+    }
   }
 }
