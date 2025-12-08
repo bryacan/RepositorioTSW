@@ -92,8 +92,8 @@ export class ClienteVerLibroPresenter extends Presenter {
       const libro = await this.getLibro(); // el libro actual mostrado
       if (!libro) throw new Error("Libro no encontrado");
 
-      // agregar al carro del cliente
-      await this.model.addClienteCarroItem(clienteId, libro._id);
+      // CORRECCIÓN: Enviar la estructura correcta { libro: ID, cantidad: 1 }
+      await this.model.addClienteCarroItem(clienteId, { libro: libro._id, cantidad: 1 });
 
       // guardar cambios en localStorage    
       this.mensajesPresenter.mensaje('Libro agregado al carro');

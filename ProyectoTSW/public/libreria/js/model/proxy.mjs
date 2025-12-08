@@ -197,15 +197,15 @@ export class LibreriaProxy {
 
   ///////////////*** Carro de la compra ***///////////////////
 
-  //NO funciona
   async addClienteCarroItem(id, item) {
-    let response = await fetch(`http://localhost:3000/api/clientes/${id}/carro/items`, {
-      method: 'POST',
-      body: JSON.stringify({ id, item }),
-      headers: { 'Content-Type': 'application/json;charset=utf-8' }
-    });
-    if (response.ok) { return await response.json(); } 
-    else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
+      let response = await fetch(`http://localhost:3000/api/clientes/${id}/carro/items`, {
+        method: 'POST',
+        // CORRECCIÓN: Enviar solo 'item' (el id ya va en la URL)
+        body: JSON.stringify(item), 
+        headers: { 'Content-Type': 'application/json;charset=utf-8' }
+      });
+      if (response.ok) { return await response.json(); } 
+      else { throw new Error(`Error ${response.status}: ${response.statusText}`); }
   }
 
   //NO funciona

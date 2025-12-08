@@ -15,20 +15,15 @@ export class ClienteCarroPresenter extends Presenter {
   get carroTotal() { return document.querySelector('#carroTotal'); }
   get compraButton() { return document.querySelector('#comprarLink'); }
 
-  // cliente actual
-  get cliente() {
-    const id = libreriaSession.getUsuarioId();
-    return this.model.getClientePorId(id);
-  }
+  // 1. ELIMINAMOS EL GETTER this.cliente PORQUE ES ASÍNCRONO
+  // Usaremos una variable local en refresh()
 
-  // renderizar contenido del carro
-  renderCarro() {
-    const carro = this.cliente.carro;
-
+  // renderizar contenido del carro (ahora recibe el carro como parámetro)
+  renderCarro(carro) {
     // limpiar tabla
     this.carroBody.innerHTML = '';
 
-    if (!carro.items || carro.items.length === 0) {
+    if (!carro || !carro.items || carro.items.length === 0) {
       this.carroBody.innerHTML = `<tr><td colspan="4">El carro está vacío 🛒</td></tr>`;
       this.carroIva.textContent = "0,00 ";
       this.carroTotal.textContent = "0,00 ";
@@ -71,20 +66,19 @@ export class ClienteCarroPresenter extends Presenter {
       input.addEventListener('change', async (event) => {
         const index = Number(event.target.dataset.index);
         const nuevaCantidad = Number(event.target.value);
+        const idCliente = libreriaSession.getUsuarioId();
 
         try {
-          if (nuevaCantidad <= 0) {
-            // Si llega a 0, eliminar el ítem
-            await this.cliente.borrarCarroItem(index);
-          } else {
-            // Actualizar cantidad
-            await this.cliente.setCarroItemCantidad(index, nuevaCantidad);
-          }
+          // 2. CORRECCIÓN: Llamamos al método del MODELO (Proxy), no del objeto cliente
+          // El modelo se encarga de llamar a la API correcta
+          await this.model.setClienteCarroItemCantidad(idCliente, index, nuevaCantidad);
 
-          // Guardar y refrescar
+          // 3. CORRECCIÓN: No llamamos a this.model.save() porque el Proxy ya guarda en servidor
+          
           this.mensajesPresenter.mensaje("Carro actualizado.");
-          await this.mensajesPresenter.refresh();
-          this.renderCarro();
+          
+          // Recargamos la vista para ver los cambios calculados por el servidor
+          this.refresh(); 
 
         } catch (err) {
           console.error('Error actualizando cantidad:', err);
@@ -95,16 +89,16 @@ export class ClienteCarroPresenter extends Presenter {
     });
   }
 
-  // botón de compra (aún sin lógica de facturar)
   comprarClick(event) {
     event.preventDefault();
     try {
-      // Navegar a la página de pago
       this.mensajesPresenter.refresh();
       router.navigate('/libreria/cliente-comprar-carro.html');
     } catch (error) {
+        console.error(error);
     }
   }
+
   async refresh() {
     await super.refresh();
     await this.mensajesPresenter.refresh();
@@ -116,9 +110,21 @@ export class ClienteCarroPresenter extends Presenter {
         return;
       }
 
-      this.renderCarro();
+      // 4. CORRECCIÓN: Obtenemos el cliente de forma asíncrona
+      const id = libreriaSession.getUsuarioId();
+      const cliente = await this.model.getClientePorId(id);
+
+      if (!cliente) {
+          throw new Error("No se pudieron cargar los datos del cliente");
+      }
+
+      // Pasamos el carro explícitamente a render
+      this.renderCarro(cliente.carro);
+      
       this.compraButton.onclick = e => this.comprarClick(e);
+
     } catch (err) {
+      console.error(err);
       this.mensajesPresenter.error(err.message);
       await this.mensajesPresenter.refresh();
     }    
