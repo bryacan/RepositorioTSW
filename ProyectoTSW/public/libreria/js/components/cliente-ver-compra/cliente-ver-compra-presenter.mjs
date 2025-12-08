@@ -51,9 +51,6 @@ export class ClienteVerCompraPresenter extends Presenter {
   async refresh() {
     await super.refresh();
 
-    // Cargamos lo persistido (libros, usuarios y facturas embebidas en clientes)
-    this.model.load();
-
     await this.mensajesPresenter.refresh();
 
     // 🔐 Rol

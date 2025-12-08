@@ -16,8 +16,8 @@ export class ClienteComprarCarroPresenter extends Presenter {
     await this.mensajesPresenter.refresh();
 
     try {
-      const clienteId = libreriaSession.getUsuarioId();
-      const cliente = this.model.getClientePorId(clienteId);
+      const clienteId = await libreriaSession.getUsuarioId();
+      const cliente = await this.model.getClientePorId(clienteId);
 
       if (!cliente) {
         this.mensajesPresenter.error("Cliente no encontrado.");
@@ -25,7 +25,7 @@ export class ClienteComprarCarroPresenter extends Presenter {
         return;
       }
 
-      const carro = cliente.getCarro();
+      const carro = await cliente.getCarro();
       if (!carro || carro.items.length === 0) {
         this.mensajesPresenter.error("El carro está vacío.");
         await this.mensajesPresenter.refresh();
@@ -82,7 +82,6 @@ export class ClienteComprarCarroPresenter extends Presenter {
             }
 
             carro.calcular();
-            this.model.save();
 
             // 🔁 Refrescar vista después de eliminar o actualizar
             this.refresh();
@@ -111,7 +110,6 @@ export class ClienteComprarCarroPresenter extends Presenter {
   }
 
   async pagar(cliente) {
-    this.model.load();
     const razonSocial = document.getElementById("razonSocial").value.trim();
     if (!razonSocial) {
       this.mensajesPresenter.error("Debe ingresar una razón social para la factura.");
@@ -129,7 +127,6 @@ export class ClienteComprarCarroPresenter extends Presenter {
         dni: cliente.dni
       });
 
-      this.model.save();
       this.mensajesPresenter.mensaje("✅ Compra realizada correctamente.");
       router.navigate("/libreria/cliente-home.html");
 

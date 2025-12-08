@@ -31,7 +31,6 @@ constructor(model, view) {
         }
         try{
             this.model.addLibro(libro);
-            this.model.save();
             await this.mensajesPresenter.mensaje('Libro agregado');
             router.navigate('/libreria/admin-home.html');
         }catch(err){

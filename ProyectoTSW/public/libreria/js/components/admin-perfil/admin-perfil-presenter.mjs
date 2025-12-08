@@ -46,31 +46,25 @@ export class AdminPerfilPresenter extends Presenter {
         this.passwordInput.value = u.password ?? "";
     }
 
-    validarEmailDuplicado(email) {
-        const existente = this.model.getUsuarioPorEmail(email);
-        return existente && existente._id !== this.usuarioActual._id;
-    }
+    // validarEmailDuplicado(email) {
+    //     const existente = this.model.getUsuarioPorEmail(email);
+    //     let response = existente && existente._id !== this.usuarioActual._id;
+    //     debugger;
+    //     return response;
+    // }
 
     async guardarClick(event) {
         event.preventDefault();
         try {
-            const nuevoEmail = this.emailInput.value.trim();
+            // const nuevoEmail = this.emailInput.value;
+            // if (await this.validarEmailDuplicado(nuevoEmail)) {
+            //     console.log("Email duplicado detectado");
+            //     throw new Error("El correo electrónico ya está registrado por otro usuario.");
+            // }
 
-            if (this.validarEmailDuplicado(nuevoEmail)) {
-                throw new Error("El correo electrónico ya está registrado por otro usuario.");
-            }
-
-            const actualizado = this.model.updateUsuario(this.usuarioObject);
-            this.model.save();
+            const actualizado = await this.model.updateUsuario(this.usuarioObject);
 
             libreriaSession.ingreso(actualizado);
-
-            //this.mensajesPresenter.mensaje('Perfil actualizado correctamente');
-            //await this.mensajesPresenter.refresh();
-
-            //setTimeout(() => {
-            //    router.navigate("/libreria/admin-home.html");
-            //}, 1500);
             
             await this.mensajesPresenter.mensaje('Perfil actualizado correctamente');
             router.navigate("/libreria/admin-home.html");
@@ -78,6 +72,7 @@ export class AdminPerfilPresenter extends Presenter {
         } catch (err) {
             console.error(err);
             this.mensajesPresenter.error("Error al guardar el perfil: " + err.message);
+            console.log("pasa por aquí");
             await this.mensajesPresenter.refresh();
         }
     }
@@ -87,10 +82,8 @@ export class AdminPerfilPresenter extends Presenter {
         await super.refresh();
         await this.mensajesPresenter.refresh();
 
-        this.model.load();
-
-        const usuarioId = libreriaSession.getUsuarioId();
-        this.usuarioActual = this.model.getUsuarioPorId(usuarioId);
+        const usuarioId = await libreriaSession.getUsuarioId();
+        this.usuarioActual = await this.model.getUsuarioPorId(usuarioId);
 
         if (!this.usuarioActual) {
             console.warn("Usuario no encontrado, redirigiendo...");

@@ -25,7 +25,6 @@ export class ClienteComprasPresenter extends Presenter {
 
   async refresh() {
     await super.refresh();
-    this.model.load();
     await this.mensajesPresenter.refresh();
 
     if (!libreriaSession.esCliente()) {

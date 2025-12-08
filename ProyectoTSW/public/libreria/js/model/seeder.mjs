@@ -1,6 +1,6 @@
 import { model, ROL } from './model.mjs';
 
-function crearLibro(isbn) {
+export function crearLibro(isbn) {
   return {
     isbn: `${isbn}`,
     titulo: `TITULO_${isbn}`,
@@ -25,14 +25,14 @@ function crearPersona(dni) {
     password: `${dni}`,
   };
 }
-function crearCliente(dni) {
+export function crearCliente(dni) {
   let cliente = crearPersona(dni);
   cliente.rol = ROL.CLIENTE;
   // cliente.carro = new Carro();
   return cliente;
 }
 
-function crearAdmin(dni) {
+export function crearAdmin(dni) {
   let admin = crearPersona(dni);
   admin.rol = ROL.ADMIN;
   return admin;
@@ -40,22 +40,18 @@ function crearAdmin(dni) {
 
 
 export function seed() {
-  if(localStorage.getItem("libreriaData")) {
-    console.log("🛑 Datos de librería ya existen en LocalStorage. No se sobreescriben.");
-    model.load();
-    return;
-  }
+
   console.log("🌱 Ejecutando seed inicial...");
 
   const ISBNS = ['978-3-16-148410-0', '978-3-16-148410-1', '978-3-16-148410-2', '978-3-16-148410-3', '978-3-16-148410-4'];
   let libros = ISBNS.map(isbn => crearLibro(isbn));
   libros.forEach(l => model.addLibro(l));
 
-  const A_DNIS = ['00000000A', '00000001A', '00000002A', '00000003A', '00000004A'];
+  const A_DNIS = ['00000000C', '00000000A', '00000001A', '00000002A', '00000003A', '00000004A'];
   let admins = A_DNIS.map(dni => crearAdmin(dni));
   admins.forEach(a => model.addUsuario(a));
 
-  const C_DNIS = ['00000000C', '00000001C', '00000002C', '00000003C', '00000004C'];
+  const C_DNIS = [, '00000001C', '00000002C', '00000003C', '00000004C'];
   let clientes = C_DNIS.map(dni => crearCliente(dni));
   clientes.forEach(c => model.addUsuario(c));  
 }

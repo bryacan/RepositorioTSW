@@ -19,7 +19,7 @@ router.navigate('./index.html');
 async refresh() {
 await super.refresh();
 await this.mensajesPresenter.refresh();
-let libros = this.model.getLibros();
+let libros = await this.model.getLibros();
 this.salirLink.onclick = event => this.salirClick(event);
 
 await Promise.all(
