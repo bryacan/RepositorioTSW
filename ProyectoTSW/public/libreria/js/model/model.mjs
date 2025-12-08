@@ -165,9 +165,13 @@ export class Libreria {
   }
 
   addClienteCarroItem(id, item) {
-    item.libro = this.getLibroPorId(item.libro);
-    item = this.getClientePorId(id).addCarroItem(item);
-    return item;
+      item.libro = this.getLibroPorId(item.libro);
+      
+      // CORRECCIÓN: No asignar el resultado a 'item', solo llamar al método
+      this.getClientePorId(id).addCarroItem(item); 
+      
+      this.save(); // Recomendado: Guardar cambios para persistencia
+      return item; // Devolver el item modificado
   }
 
   setClienteCarroItemCantidad(id, index, cantidad) {
