@@ -307,6 +307,29 @@ app.post('/api/clientes/:id/carro/items', (req, res) => {
     }
 });
 
+// ... (código existente)
+
+// NUEVA RUTA: Actualizar cantidad de un ítem del carro
+app.put('/api/clientes/:id/carro/items/:index', (req, res) => {
+  const id = req.params.id;
+  const index = parseInt(req.params.index);
+  const { cantidad } = req.body;
+
+  try {
+    // 1. Llamar al modelo para actualizar
+    model.setClienteCarroItemCantidad(id, index, cantidad);
+    
+    // 2. Guardar los cambios en localStorage para que persistan
+    model.save();
+    
+    // 3. Responder éxito
+    res.json({ ok: true });
+  } catch (error) {
+    console.error(error);
+    res.status(400).json({ error: error.message });
+  }
+});
+
 // app.use('/libreria*', (req, res) => {
 //   res.sendFile(path.join(STATIC_DIR, 'public/libreria/index.html'));
 // });
