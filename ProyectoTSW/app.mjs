@@ -184,6 +184,16 @@ app.get('/api/clientes', function (req, res) {
         ? res.json(cliente) 
         : res.status(404).json({ error: "Cliente no encontrado por email" });
     }
+
+    // 2. Búsqueda por DNI
+    if (dni) {
+      const usuario = model.getUsuarioPorDni(dni);
+      if (usuario && usuario.rol === 'CLIENTE') {
+        return res.json(usuario);
+      } else {
+        return res.status(404).json({ error: "Cliente no encontrado por DNI" });
+      }
+    }
     
     // 3. Devolver todos los clientes (comportamiento original)
     const clientes = model.getClientes(); 
