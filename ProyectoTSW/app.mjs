@@ -151,7 +151,7 @@ app.get('/api/usuarios/:id', function (req, res, next) {
 });
 
 //NO VA en postman, por que coge el mismo path que get por id, hay que poner una ruta diferente como /api/usuarios/email/:email
-app.get('/api/usuarios/:email', function (req, res, next) {
+app.get('/api/usuarios/email/:email', function (req, res, next) {
   console.log('Buscando email:');
   let email = req.params.email;
   if (!email) {
@@ -183,6 +183,16 @@ app.get('/api/clientes', function (req, res) {
       return cliente
         ? res.json(cliente) 
         : res.status(404).json({ error: "Cliente no encontrado por email" });
+    }
+
+    // 2. Búsqueda por DNI
+    if (dni) {
+      const usuario = model.getUsuarioPorDni(dni);
+      if (usuario && usuario.rol === 'CLIENTE') {
+        return res.json(usuario);
+      } else {
+        return res.status(404).json({ error: "Cliente no encontrado por DNI" });
+      }
     }
     
     // 3. Devolver todos los clientes (comportamiento original)
