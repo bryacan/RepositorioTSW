@@ -151,7 +151,7 @@ app.get('/api/usuarios/:id', function (req, res, next) {
 });
 
 //NO VA en postman, por que coge el mismo path que get por id, hay que poner una ruta diferente como /api/usuarios/email/:email
-app.get('/api/usuarios/:email', function (req, res, next) {
+app.get('/api/usuarios/email/:email', function (req, res, next) {
   console.log('Buscando email:');
   let email = req.params.email;
   if (!email) {
