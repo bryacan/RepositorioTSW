@@ -17,7 +17,7 @@ app.use(express.urlencoded({ extended: true }));
 
 //////////////* Libros REST API *////////////////
 
-//probado en postman
+//probado en postman (los 3 casos: sin query, con isbn y con título)
 app.get('/api/libros', (req, res) => {
   const { isbn, titulo } = req.query;
 
@@ -38,12 +38,6 @@ app.get('/api/libros', (req, res) => {
   return res.json(model.getLibros());
 });
 
-app.put('/api/libros', function (req, res, next) {
-  console.log(req.body);
-  model.setLibros(req.body);
-  res.json(model.getLibros());
-});
-
 //probado en postman
 app.get('/api/libros/:id', function (req, res, next) {
   let id = req.params.id;
@@ -53,6 +47,12 @@ app.get('/api/libros/:id', function (req, res, next) {
     if (!libro) res.status(404).json({ error: 'Libro no encontrado' });
     else res.json(libro);
   }
+});
+
+app.put('/api/libros', function (req, res, next) {
+  console.log(req.body);
+  model.setLibros(req.body);
+  res.json(model.getLibros());
 });
 
 app.delete('/api/libros/:id', function (req, res, next) {
@@ -90,6 +90,46 @@ app.post('/api/libros', function (req, res, next) {
 });
 
 //////////////* Usuarios REST API *////////////////
+
+//probado en postman
+app.get('/api/usuarios/:id', function (req, res, next) {
+  // console.log('GET /api/clientes/:id');
+  let id = req.params.id;
+  if (!id) {
+    res.status(400).json({ error: 'ID no definido' });
+  } else {
+    try {
+      let usuario = model.getUsuarioPorId(id);
+      if (!usuario) {
+        res.status(404).json({ error: 'Usuario no encontrado' });
+      } else {
+        res.json(usuario);
+      }
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+});
+
+//probado en postman
+app.get('/api/usuarios/email/:email', function (req, res, next) {
+  console.log('Buscando email:');
+  let email = req.params.email;
+  if (!email) {
+    res.status(400).json({ error: 'email no definido' });
+  } else {
+    try {
+      let usuario = model.getUsuarioPorEmail(email);
+      if (!usuario) {
+        res.status(404).json({ error: 'Email no encontrado' });
+      } else {
+        res.json(usuario);
+      }
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+});
 
 app.put('/api/usuarios/:id', function (req, res, next) {
   let id = req.params.id;
@@ -130,48 +170,9 @@ app.post('/api/usuarios', function (req, res, next) {
   }
 })
 
-//probado en postman
-app.get('/api/usuarios/:id', function (req, res, next) {
-  // console.log('GET /api/clientes/:id');
-  let id = req.params.id;
-  if (!id) {
-    res.status(400).json({ error: 'ID no definido' });
-  } else {
-    try {
-      let usuario = model.getUsuarioPorId(id);
-      if (!usuario) {
-        res.status(404).json({ error: 'Usuario no encontrado' });
-      } else {
-        res.json(usuario);
-      }
-    } catch (err) {
-      res.status(500).json({ error: err.message });
-    }
-  }
-});
-
-//NO VA en postman, por que coge el mismo path que get por id, hay que poner una ruta diferente como /api/usuarios/email/:email
-app.get('/api/usuarios/:email', function (req, res, next) {
-  console.log('Buscando email:');
-  let email = req.params.email;
-  if (!email) {
-    res.status(400).json({ error: 'email no definido' });
-  } else {
-    try {
-      let usuario = model.getUsuarioPorEmail(email);
-      if (!usuario) {
-        res.status(404).json({ error: 'Email no encontrado' });
-      } else {
-        res.json(usuario);
-      }
-    } catch (err) {
-      res.status(500).json({ error: err.message });
-    }
-  }
-});
-
 /* Clientes REST API */
 
+//probado en postman
 app.get('/api/clientes', function (req, res) {
   // console.log('GET /api/clientes');
   try {
@@ -195,6 +196,7 @@ app.get('/api/clientes', function (req, res) {
     res.status(500).json({ message: 'Error al obtener los clientes' }); 
   }
 });
+
 
 app.put('/api/clientes', function (req, res, next) {
   try {
@@ -237,6 +239,7 @@ app.post('/api/clientes', function (req, res, next) {
   }
 })
 
+//probado en postman
 app.get('/api/clientes/:id', function (req, res, next) {
   // console.log('GET /api/clientes/:id');
   let id = req.params.id;
@@ -258,6 +261,7 @@ app.get('/api/clientes/:id', function (req, res, next) {
 
 /* Admins REST API */
 
+//probado en postman
 app.get('/api/admins', function (req, res) {
   // console.log('GET /api/admins');
   try {
@@ -268,6 +272,7 @@ app.get('/api/admins', function (req, res) {
     res.status(500).json({ message: 'Error al obtener los admins' }); // Manejo de errores
   }
 });
+
 
 app.put('/api/admins', function (req, res, next) {
   try {
