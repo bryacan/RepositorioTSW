@@ -15,7 +15,6 @@ const ISBNS = ['978-3-16-148410-0', '978-3-16-148410-1', '978-3-16-148410-2', '9
 const C_DNIS = ['00000000C', '00000001C', '00000002C', '00000003C', '00000004C'];
 const A_DNIS = ['00000000A', '00000001A', '00000002A', '00000003A', '00000004A'];
 
-
 describe("REST libreria", function () {
   describe("libros", function () {
     // 1. Test PUT /api/libros
@@ -164,7 +163,6 @@ describe("REST libreria", function () {
 
       r = await requester.delete(`/api/libros/${id}`).send();
       assert.equal(r.status, 200);
-
       
       r = await requester.get(`/api/libros/${id}`).send();
       assert.equal(r.status, 404);
@@ -245,19 +243,16 @@ describe("REST libreria", function () {
       assert.isTrue(response.ok);
       let clientes = response.body;
       assert.equal(0, clientes.length);
-
       
       let clientes_esperados = C_DNIS.map(dni => crearCliente(dni));
       request = requester.put(`${URL}/clientes`);
       await request.send(clientes_esperados);
-
       
       request = requester.get(`${URL}/clientes`);
       response = await request.send();
       assert.equal(response.status, 200);
       assert.isTrue(response.ok);
       clientes = response.body;
-
       
       assert.equal(clientes_esperados.length, clientes.length);
       clientes_esperados.forEach(esperado => {
@@ -275,7 +270,6 @@ describe("REST libreria", function () {
     // 10. Test POST /api/clientes
     it(`POST ${URL}/clientes`, async () => {
       let requester = chai.request.execute(app).keepOpen();
-
       
       let request = requester.get(`${URL}/clientes`);
       let response = await request.send();
@@ -283,7 +277,6 @@ describe("REST libreria", function () {
       assert.isTrue(response.ok);
       let clientes = response.body;
       assert.equal(0, clientes.length);
-
       
       let clientes_esperados = C_DNIS.map(dni => crearCliente(dni));
       request = requester.put(`${URL}/clientes`);
@@ -294,7 +287,6 @@ describe("REST libreria", function () {
       request = requester.post(`${URL}/clientes`);
       response = await request.send(nuevo_cliente);
 
-      
       assert.equal(response.status, 200);
       assert.isTrue(response.ok);
       let actual = response.body;
@@ -310,7 +302,6 @@ describe("REST libreria", function () {
     // 11. Test GET /api/clientes/:id
     it(`GET ${URL}/clientes/:id`, async () => {
       let requester = chai.request.execute(app).keepOpen();
-
       
       let request = requester.get(`${URL}/clientes`);
       let response = await request.send();
@@ -318,14 +309,12 @@ describe("REST libreria", function () {
       assert.isTrue(response.ok);
       let clientes = response.body;
       assert.equal(0, clientes.length);
-
       
       let clientes_esperados = C_DNIS.map(dni => crearCliente(dni));
       request = requester.put(`${URL}/clientes`);
       response = await request.send(clientes_esperados);
       assert.equal(response.status, 200);
       clientes = response.body;
-
       
       let responses = clientes.map(async esperado => {
         request = requester.get(`${URL}/clientes/${esperado._id}`);
@@ -394,7 +383,6 @@ describe("REST libreria", function () {
     // 14. Test GET /api/admins
     it(`GET ${URL}/admins`, async () => {
       let requester = chai.request.execute(app).keepOpen();
-
       
       let request = requester.get(`${URL}/admins`);
       let response = await request.send();
@@ -402,19 +390,16 @@ describe("REST libreria", function () {
       assert.isTrue(response.ok);
       let admins = response.body;
       assert.equal(0, admins.length);
-
       
       let admins_esperados = A_DNIS.map(dni => crearAdmin(dni));
       request = requester.put(`${URL}/admins`);
       await request.send(admins_esperados);
-
       
       request = requester.get(`${URL}/admins`);
       response = await request.send();
       assert.equal(response.status, 200);
       assert.isTrue(response.ok);
       admins = response.body;
-
       
       assert.equal(admins_esperados.length, admins.length);
       admins_esperados.forEach(esperado => {
@@ -486,20 +471,16 @@ describe("REST libreria", function () {
         password: "passcliente",
         rol: "CLIENTE"
       };
-
       
       let res = await requester.post(`${URL}/usuarios`).send(cliente);
       assert.equal(res.status, 200);
-
       
       res = await requester.post(`${URL}/usuarios/autenticar`).send({ email: cliente.email, password: cliente.password, rol: "CLIENTE" });
       assert.equal(res.status, 200);
       assert.equal(res.body.email, cliente.email);
-
       
       res = await requester.post(`${URL}/usuarios/autenticar`).send({ email: cliente.email, password: "wrong", rol: "CLIENTE" });
       assert.equal(res.status, 401);
-
       
       res = await requester.post(`${URL}/usuarios/autenticar`).send({ email: "noexiste@test.com", password: "x", rol: "CLIENTE" });
       assert.equal(res.status, 401);
@@ -512,11 +493,9 @@ describe("REST libreria", function () {
       let requester = chai.request.execute(app).keepOpen();
       const usuarioOriginal = crearAdmin("66666666A");
       usuarioOriginal.email = "a_update@test.com";
-
       
       let res = await requester.post(`${URL}/usuarios`).send(usuarioOriginal);
       const userId = res.body._id;
-
       
       const nuevoNombre = "Admin Nuevo Nombre";
       const nuevaDireccion = "Nueva Calle, 123";
@@ -537,18 +516,15 @@ describe("REST libreria", function () {
     it(`GET ${URL}/usuarios/:id devuelve un usuario (Admin/Cliente)`, async () => {
       let requester = chai.request.execute(app).keepOpen();
       const clienteOriginal = crearCliente("55555555C");
-      
-      
+       
       let res = await requester.post(`${URL}/usuarios`).send(clienteOriginal);
       const userId = res.body._id;
-
       
       res = await requester.get(`${URL}/usuarios/${userId}`);
 
       assert.equal(res.status, 200, "Debe devolver el usuario por ID");
       assert.equal(res.body.dni, clienteOriginal.dni);
       assert.equal(res.body._id, userId);
-
       
       res = await requester.get(`${URL}/usuarios/999999`);
       assert.equal(res.status, 404, "Debe devolver 404 para ID no existente");
@@ -562,20 +538,10 @@ describe("REST libreria", function () {
       const adminOriginal = crearAdmin("44444444A");
       const emailBuscado = "admin_by_email@test.com";
       adminOriginal.email = emailBuscado;
-
-      
+    
       await requester.post(`${URL}/usuarios`).send(adminOriginal);
-
       
       let res = await requester.get(`${URL}/usuarios/${emailBuscado}`);
-
-      
-      
-      
-      
-      
-      
-
       
       res = await requester.get(`${URL}/usuarios/no-existe@test.com`);
       assert.isTrue(res.status === 404 || res.status === 500, "Debe fallar (404/500) para email no encontrado");
@@ -600,7 +566,6 @@ describe("REST libreria", function () {
       await requester.put(`${URL}/clientes`).send([]);
       let res = await requester.post(`${URL}/clientes`).send(CLIENTE_TEST);
       clienteId = res.body._id;
-
       
       await requester.put(`${URL}/libros`).send([]);
       const libro = crearLibro("978-CARRO");
@@ -622,7 +587,6 @@ describe("REST libreria", function () {
       assert.equal(res.status, 200, "Debe agregar el ítem correctamente");
       assert.equal(res.body.cantidad, itemA.cantidad);
       assert.isDefined(res.body.libro);
-
       
       res = await requester.get(`${URL}/clientes/${clienteId}`);
       assert.equal(res.body.carro.items.length, 1);
@@ -634,23 +598,18 @@ describe("REST libreria", function () {
     // 21. Test PUT /api/clientes/:id/carro/items/:index
     it(`PUT ${URL}/clientes/:id/carro/items/:index actualiza la cantidad o elimina`, async () => {
       let requester = chai.request.execute(app).keepOpen();
-      
-      
+        
       await requester.post(`${URL}/clientes/${clienteId}/carro/items`).send(itemA);
-      
-      
+          
       let res = await requester.put(`${URL}/clientes/${clienteId}/carro/items/0`).send({ cantidad: 5 });
       assert.equal(res.status, 200, "Debe actualizar la cantidad correctamente");
 
-      
       res = await requester.get(`${URL}/clientes/${clienteId}`);
       assert.equal(res.body.carro.items[0].cantidad, 5, "La cantidad debe ser 5");
       assert.closeTo(res.body.carro.total, 60.50, 0.01, "Total debe ser 5 * 10.00 * 1.21");
-
       
       res = await requester.put(`${URL}/clientes/${clienteId}/carro/items/0`).send({ cantidad: 0 });
       assert.equal(res.status, 200, "Debe eliminar el ítem correctamente al poner cantidad 0");
-
       
       res = await requester.get(`${URL}/clientes/${clienteId}`);
       assert.equal(res.body.carro.items.length, 0, "El carro del cliente debe estar vacío después de facturar");
@@ -661,10 +620,8 @@ describe("REST libreria", function () {
     // 22. Test POST /api/facturas
     it(`POST ${URL}/facturas crea una factura y vacía el carro`, async () => {
       let requester = chai.request.execute(app).keepOpen();
-
       
-      await requester.post(`${URL}/clientes/${clienteId}/carro/items`).send(itemA);
-      
+      await requester.post(`${URL}/clientes/${clienteId}/carro/items`).send(itemA); 
       
       const facturaData = {
         cliente: clienteId,
@@ -673,8 +630,7 @@ describe("REST libreria", function () {
         email: CLIENTE_TEST.email,
         dni: CLIENTE_TEST.dni
       };
-      
-      
+        
       let res = await requester.post(`${URL}/facturas`).send(facturaData);
 
       assert.equal(res.status, 200, "La facturación debe ser exitosa");
@@ -682,8 +638,7 @@ describe("REST libreria", function () {
       assert.equal(res.body.cliente._id, clienteId, "La factura debe estar asociada al cliente");
       assert.equal(res.body.items.length, 1, "La factura debe tener 1 ítem");
       assert.closeTo(res.body.total, 12.10, 0.01);
-
-      
+   
       res = await requester.get(`${URL}/clientes/${clienteId}`);
       assert.equal(res.body.carro.items.length, 0, "El carro del cliente debe estar vacío después de facturar");
       assert.equal(res.body.factura.length, 1, "El cliente debe tener 1 factura registrada");
