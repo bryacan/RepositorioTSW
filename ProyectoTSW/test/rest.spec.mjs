@@ -18,7 +18,16 @@ const A_DNIS = ['00000000A', '00000001A', '00000002A', '00000003A', '00000004A']
 
 
 describe("REST libreria", function () {
+
+  // ===========================================================================
+  // 📚 RECURSO: LIBROS
+  // ===========================================================================
   describe("libros", function () {
+
+    // -----------------------------------------------------------------------
+    // [PUT] /api/libros
+    // Descripción: Reemplaza toda la colección de libros por la enviada.
+    // -----------------------------------------------------------------------
     it(`PUT ${URL}/libros`, async () => {
       let requester = chai.request.execute(app).keepOpen();
       let request = requester.get(`/api/libros`);
@@ -50,6 +59,7 @@ describe("REST libreria", function () {
 
     });
 
+    // HOOK: Limpieza antes de cada test de libros
     beforeEach(async function () {
       let requester = chai.request.execute(app).keepOpen();
       let request = requester.put(`/api/libros`);
@@ -59,6 +69,10 @@ describe("REST libreria", function () {
       requester.close();
     });
     
+    // -----------------------------------------------------------------------
+    // [GET] /api/libros
+    // Descripción: Obtiene la lista completa de libros.
+    // -----------------------------------------------------------------------
     it(`GET ${URL}/libros`, async () => {
       let requester = chai.request.execute(app).keepOpen();
       let request = requester.get(`/api/libros`);
@@ -90,6 +104,10 @@ describe("REST libreria", function () {
       requester.close();
     });
 
+    // -----------------------------------------------------------------------
+    // [GET] /api/libros/:id
+    // Descripción: Obtiene un libro específico por su ID.
+    // -----------------------------------------------------------------------
     it(`GET ${URL}/libros/:id`, async () => {
       // comentar seed
       let requester = chai.request.execute(app).keepOpen();
@@ -124,6 +142,10 @@ describe("REST libreria", function () {
       requester.close();
     });
 
+    // -----------------------------------------------------------------------
+    // [POST] /api/libros
+    // Descripción: Crea un nuevo libro.
+    // -----------------------------------------------------------------------
     it(`POST ${URL}/libros crea un libro`, async () => {
       let requester = chai.request.execute(app).keepOpen();
 
@@ -146,6 +168,10 @@ describe("REST libreria", function () {
       requester.close();
     });
 
+    // -----------------------------------------------------------------------
+    // [DELETE] /api/libros/:id
+    // Descripción: Elimina un libro por ID.
+    // -----------------------------------------------------------------------
     it(`DELETE ${URL}/libros/:id elimina un libro`, async () => {
       let requester = chai.request.execute(app).keepOpen();
 
@@ -163,6 +189,10 @@ describe("REST libreria", function () {
       requester.close();
     });
 
+    // -----------------------------------------------------------------------
+    // [GET] /api/libros?isbn=
+    // Descripción: Filtra libros por ISBN (query param).
+    // -----------------------------------------------------------------------
     it(`GET ${URL}/libros?isbn= busca por ISBN`, async () => {
       let requester = chai.request.execute(app).keepOpen();
 
@@ -179,6 +209,10 @@ describe("REST libreria", function () {
       requester.close();
     });
     
+    // -----------------------------------------------------------------------
+    // [GET] /api/libros?titulo=
+    // Descripción: Filtra libros por Título (query param).
+    // -----------------------------------------------------------------------
     it(`GET ${URL}/libros?titulo= busca por título`, async () => {
       let requester = chai.request.execute(app).keepOpen();
 
@@ -197,6 +231,10 @@ describe("REST libreria", function () {
       requester.close();
     });
 
+    // -----------------------------------------------------------------------
+    // [PUT] /api/libros/:id
+    // Descripción: Actualiza un libro existente por ID.
+    // -----------------------------------------------------------------------
     it(`PUT ${URL}/libros/:id actualiza un libro`, async () => {
       let requester = chai.request.execute(app).keepOpen();
 
@@ -213,6 +251,9 @@ describe("REST libreria", function () {
 
   });
 
+  // ===========================================================================
+  // 🛒 RECURSO: CLIENTES
+  // ===========================================================================
   describe("clientes", function () {
     // NUEVO BLOQUE beforeEach: Limpia los clientes usando el endpoint REST
     beforeEach(async function () {
@@ -223,6 +264,10 @@ describe("REST libreria", function () {
         requester.close();
     });
 
+    // -----------------------------------------------------------------------
+    // [GET] /api/clientes
+    // Descripción: Obtiene la lista completa de clientes.
+    // -----------------------------------------------------------------------
     it(`GET ${URL}/clientes`, async () => {
       let requester = chai.request.execute(app).keepOpen();
       // Verificar estado inicial vacío  
@@ -260,6 +305,10 @@ describe("REST libreria", function () {
       requester.close();
     });
 
+    // -----------------------------------------------------------------------
+    // [POST] /api/clientes
+    // Descripción: Crea (registra) un nuevo cliente.
+    // -----------------------------------------------------------------------
     it(`POST ${URL}/clientes`, async () => {
       let requester = chai.request.execute(app).keepOpen();
 
@@ -294,6 +343,10 @@ describe("REST libreria", function () {
       requester.close();
     });
     
+    // -----------------------------------------------------------------------
+    // [GET] /api/clientes/:id
+    // Descripción: Obtiene un cliente por ID.
+    // -----------------------------------------------------------------------
     it(`GET ${URL}/clientes/:id`, async () => {
       let requester = chai.request.execute(app).keepOpen();
 
@@ -330,7 +383,11 @@ describe("REST libreria", function () {
       requester.close();
     });
     
-  it(`GET ${URL}/clientes?email= busca por email`, async () => {
+    // -----------------------------------------------------------------------
+    // [GET] /api/clientes?email=
+    // Descripción: Filtra cliente por email.
+    // -----------------------------------------------------------------------
+    it(`GET ${URL}/clientes?email= busca por email`, async () => {
         let requester = chai.request.execute(app).keepOpen();
 
         const clienteEsperado = crearCliente("EMAIL-BUSCAR");
@@ -348,6 +405,9 @@ describe("REST libreria", function () {
       });    
   });
 
+  // ===========================================================================
+  // 👑 RECURSO: ADMINISTRADORES
+  // ===========================================================================
   describe("administradores", function () {
     // NUEVO BLOQUE beforeEach: Limpia los administradores usando el endpoint REST
     beforeEach(async function () {
@@ -357,7 +417,11 @@ describe("REST libreria", function () {
         assert.equal(response.status, 200, "Falló la limpieza de administradores (PUT /api/admins)");
         requester.close();
     });    
-    // Test para el método GET [getAdmins()]
+    
+    // -----------------------------------------------------------------------
+    // [GET] /api/admins
+    // Descripción: Obtiene todos los administradores.
+    // -----------------------------------------------------------------------
     it(`GET ${URL}/admins`, async () => {
       let requester = chai.request.execute(app).keepOpen();
 
@@ -396,6 +460,9 @@ describe("REST libreria", function () {
     });        
   });
 
+  // ===========================================================================
+  // 👤 RECURSO: USUARIOS (Registro y Autenticación)
+  // ===========================================================================
   describe("usuarios (registro + autenticar)", function () {
     // Limpia usuarios (clientes y admins) antes de cada test
     beforeEach(async function () {
@@ -406,6 +473,10 @@ describe("REST libreria", function () {
       requester.close();
     });
 
+    // -----------------------------------------------------------------------
+    // [POST] /api/usuarios
+    // Descripción: Registra un nuevo usuario (puede ser Cliente o Admin).
+    // -----------------------------------------------------------------------
     it(`POST ${URL}/usuarios registra cliente y admin`, async () => {
       let requester = chai.request.execute(app).keepOpen();
 
@@ -440,6 +511,10 @@ describe("REST libreria", function () {
       requester.close();
     });
 
+    // -----------------------------------------------------------------------
+    // [POST] /api/usuarios/autenticar
+    // Descripción: Verifica credenciales y autentica al usuario.
+    // -----------------------------------------------------------------------
     it(`POST ${URL}/usuarios/autenticar autentica correctamente y falla con mal pass o usuario`, async () => {
       let requester = chai.request.execute(app).keepOpen();
 
@@ -473,4 +548,4 @@ describe("REST libreria", function () {
     });
   });
 
-});      
+});
