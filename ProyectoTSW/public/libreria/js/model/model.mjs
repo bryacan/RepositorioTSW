@@ -540,7 +540,6 @@ export const ROL = {
 
 // 2. Definición de Esquemas (Schemas)
 
-// --- Esquema Libro ---
 const libroSchema = new mongoose.Schema({
     isbn: { type: String, required: true, unique: true },
     titulo: { type: String, required: true },
@@ -552,12 +551,9 @@ const libroSchema = new mongoose.Schema({
 });
 const Libro = mongoose.model('Libro', libroSchema);
 
-
-// --- Esquemas Auxiliares (Items, Carro, Factura) ---
-
 const itemSchema = new mongoose.Schema({
     cantidad: { type: Number, default: 1 },
-    libro: { type: mongoose.Schema.Types.ObjectId, ref: 'Libro' }, // Referencia a la colección Libros
+    libro: { type: mongoose.Schema.Types.ObjectId, ref: 'Libro' }, 
     total: Number
 });
 
@@ -575,7 +571,7 @@ const facturaSchema = new mongoose.Schema({
     direccion: String,
     email: String,
     dni: String,
-    items: [itemSchema], // Guardamos una copia de los items
+    items: [itemSchema],
     subtotal: Number,
     iva: Number,
     total: Number,
@@ -583,11 +579,7 @@ const facturaSchema = new mongoose.Schema({
 });
 const Factura = mongoose.model('Factura', facturaSchema);
 
-
-// --- Esquema Usuario (con herencia/discriminadores) ---
-
 const usuarioOptions = { discriminatorKey: 'rol', collection: 'usuarios' };
-
 const usuarioSchema = new mongoose.Schema({
     dni: { type: String, required: true, unique: true },
     nombre: String,
@@ -595,7 +587,6 @@ const usuarioSchema = new mongoose.Schema({
     direccion: String,
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
-    // 'rol' se gestiona automáticamente por el discriminador
 }, usuarioOptions);
 
 usuarioSchema.methods.verificar = function (password) {
@@ -604,21 +595,18 @@ usuarioSchema.methods.verificar = function (password) {
 
 const Usuario = mongoose.model('Usuario', usuarioSchema);
 
-// Cliente (hereda de Usuario y añade carro y facturas)
 const Cliente = Usuario.discriminator(ROL.CLIENTE, new mongoose.Schema({
     carro: { type: carroSchema, default: () => ({ items: [], subtotal: 0, iva: 0, total: 0 }) },
     factura: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Factura' }]
 }));
 
-// Admin (hereda de Usuario)
 const Administrador = Usuario.discriminator(ROL.ADMIN, new mongoose.Schema({}));
 
 
-// 3. Clase Libreria (Fachada para acceder a los datos)
+// 3. Clase Libreria
 
 export class Libreria {
     
-    // Contadores estáticos (Para número de factura, el ID de objeto lo gestiona Mongo)
     static lastNumeroFactura = 0; 
 
     constructor() { }
@@ -635,7 +623,6 @@ export class Libreria {
     }
 
     async setLibros(libros) {
-        // Borra todo e inserta de nuevo (útil para tests/seed)
         await Libro.deleteMany({});
         return await Libro.insertMany(libros); 
     }
@@ -649,7 +636,6 @@ export class Libreria {
     }
 
     async getLibroPorId(id) {
-        // Validar que el ID sea un ObjectId válido para evitar errores de cast
         if (!mongoose.Types.ObjectId.isValid(id)) return null;
         return await Libro.findById(id);
     }
@@ -659,8 +645,6 @@ export class Libreria {
     }
 
     async getLibroPorTitulo(titulo) {
-        // Devuelve un solo objeto (findOne) para coincidir con lo que esperan algunos tests
-        // Búsqueda insensible a mayúsculas/minúsculas
         return await Libro.findOne({ titulo: { $regex: titulo, $options: 'i' } });
     }
 
@@ -671,7 +655,6 @@ export class Libreria {
     }
 
     async updateLibro(obj) {
-        // { new: true } devuelve el objeto actualizado
         const actualizado = await Libro.findByIdAndUpdate(obj._id, obj, { new: true });
         if (!actualizado) throw new Error('Libro no encontrado para actualizar');
         return actualizado;
@@ -691,7 +674,6 @@ export class Libreria {
         if (existe) throw new Error('Correo electrónico registrado');
 
         const cliente = new Cliente(obj);
-        // Inicializar carro si no viene
         if (!cliente.carro) cliente.carro = { items: [] };
         return await cliente.save();
     }
@@ -708,7 +690,6 @@ export class Libreria {
         return await Cliente.find({ rol: ROL.CLIENTE });
     }
 
-    // Método para tests de limpieza
     async setClientes(clientes) {
         await Cliente.deleteMany({});
         for (const c of clientes) {
@@ -721,7 +702,6 @@ export class Libreria {
         return await Administrador.find({ rol: ROL.ADMIN });
     }
 
-    // Método para tests de limpieza
     async setAdmins(admins) {
         await Administrador.deleteMany({});
         for (const a of admins) {
@@ -749,10 +729,12 @@ export class Libreria {
     
     async getClientePorId(id) {
         if (!mongoose.Types.ObjectId.isValid(id)) return null;
-        // Populate llena los datos referenciados (trae los objetos libro dentro del carro y las facturas)
         return await Cliente.findById(id)
             .populate({ path: 'carro.items.libro' }) 
-            .populate('factura');
+            .populate({ 
+                path: 'factura',
+                populate: { path: 'items.libro' } 
+            });
     }
 
     async updateUsuario(obj) {
@@ -776,16 +758,12 @@ export class Libreria {
     // --- CARRO ---
 
     async addClienteCarroItem(clienteId, itemData) {
-        // 1. Buscar Cliente
         const cliente = await Cliente.findById(clienteId);
         if (!cliente) throw new Error('Cliente no encontrado');
 
-        // 2. Buscar Libro (para obtener precio real y validar)
         const libro = await Libro.findById(itemData.libro);
         if (!libro) throw new Error('Libro no encontrado');
 
-        // 3. Lógica del carro
-        // Importante: comparar con toString() porque son ObjectIds
         const existingItemIndex = cliente.carro.items.findIndex(i => i.libro.toString() === libro._id.toString());
 
         if (existingItemIndex >= 0) {
@@ -799,13 +777,10 @@ export class Libreria {
             });
         }
 
-        // 4. Recalcular totales y guardar
         this.recalcularCarro(cliente.carro);
         await cliente.save();
         
-        // 5. Devolver el ítem específico (requerido por los tests)
-        const itemGuardado = cliente.carro.items.find(i => i.libro.toString() === libro._id.toString());
-        return itemGuardado; 
+        return cliente.carro.items.find(i => i.libro.toString() === libro._id.toString());
     }
 
     async setClienteCarroItemCantidad(clienteId, index, cantidad) {
@@ -851,12 +826,10 @@ export class Libreria {
     }
 
     async facturarCompraCliente(obj) {
-        // 1. Recuperar cliente con su carro
         const cliente = await Cliente.findById(obj.cliente).populate('carro.items.libro');
         if (!cliente) throw new Error("Cliente no encontrado");
         if (cliente.carro.items.length < 1) throw new Error("No hay nada que comprar");
 
-        // 2. Crear Factura (copiando datos del carro)
         const nuevaFactura = new Factura({
             ...obj,
             numero: Libreria.genNumeroFactura(),
@@ -872,25 +845,19 @@ export class Libreria {
             cliente: cliente._id
         });
 
-        // 3. Guardar Factura
         const facturaGuardada = await nuevaFactura.save();
 
-        // 4. Actualizar Cliente (vaciar carro, añadir referencia factura)
         cliente.factura.push(facturaGuardada._id);
         cliente.carro.items = [];
         this.recalcularCarro(cliente.carro);
         await cliente.save();
 
-        // 5. Populate del cliente en la factura para devolverlo completo (requerido por tests)
         await facturaGuardada.populate('cliente');
-
         return facturaGuardada;
     }
 
-    // Métodos vacíos para compatibilidad con código antiguo si lo hubiera
     save() { }
     load() { }
 }
 
-// Exportamos una instancia única
 export const model = new Libreria();

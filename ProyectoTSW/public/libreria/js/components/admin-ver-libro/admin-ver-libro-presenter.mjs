@@ -21,11 +21,13 @@ export class AdminVerLibroPresenter extends Presenter {
     return this.searchParams.get('id');
   }
 
-  getLibro() {
-    return this.model.getLibroPorId(this.id);
+  async getLibro() {
+    if (!this.id) return null;
+    return await this.model.getLibroPorId(this.id);
   }
 
   set libro(libro) {    
+    if (!libro) return;
     this.isbn = libro.isbn;
     this.titulo = libro.titulo;
     this.autores = libro.autores;
@@ -34,88 +36,66 @@ export class AdminVerLibroPresenter extends Presenter {
     this.precio = libro.precio;
   }
 
-  get isbnParagraph() {
-    console.log(document);
-    return document.querySelector('#isbnParagraph');
-  }
+  get isbnParagraph() { return document.querySelector('#isbnParagraph'); }
+  set isbn(isbn) { if(this.isbnParagraph) this.isbnParagraph.textContent = isbn; }
 
-  set isbn(isbn) {
-    this.isbnParagraph.textContent = isbn;
-  }
-  get tituloParagraph() {
-    return document.querySelector('#tituloParagraph');
-  }
+  get tituloParagraph() { return document.querySelector('#tituloParagraph'); }
+  set titulo(titulo) { if(this.tituloParagraph) this.tituloParagraph.textContent = titulo; }
 
-  set titulo(titulo) {
-    this.tituloParagraph.textContent = titulo;
-  }
-  get autoresParagraph() {
-    return document.querySelector('#autoresParagraph');
-  }
+  get autoresParagraph() { return document.querySelector('#autoresParagraph'); }
+  set autores(autores) { if(this.autoresParagraph) this.autoresParagraph.textContent = autores; }
 
-  set autores(autores) {
-    this.autoresParagraph.textContent = autores;
-  }
+  get resumenParagraph() { return document.querySelector('#resumenParagraph'); }
+  set resumen(resumen) { if(this.resumenParagraph) this.resumenParagraph.textContent = resumen; }
 
-  get resumenParagraph() {
-    return document.querySelector('#resumenParagraph');
-  }
+  get precioParagraph() { return document.querySelector('#precioParagraph'); }
+  set precio(precio) { if(this.precioParagraph) this.precioParagraph.textContent = precio; }
 
-  set resumen(resumen) {
-    this.resumenParagraph.textContent = resumen;
-  }
-  get precioParagraph() {
-    return document.querySelector('#precioParagraph');
-  }
-
-  set precio(precio) {
-    this.precioParagraph.textContent = precio;
-  }
-
-  get stockParagraph() {
-    return document.querySelector('#stockParagraph');
-  }
-
-  set stock(stock) {
-    this.stockParagraph.textContent = stock;
-  }
+  get stockParagraph() { return document.querySelector('#stockParagraph'); }
+  set stock(stock) { if(this.stockParagraph) this.stockParagraph.textContent = stock; }
 
   get borrarLink()   { return document.querySelector('#borrarLink'); }
   get modificarLink(){ return document.querySelector('#modificarLink'); }
 
-async borrarClick(event) {
-  event.preventDefault();
-  try {
-    const id = Number(this.id);           
-    this.model.removeLibro(id);
-    await this.mensajesPresenter.mensaje('Libro borrado correctamente');            
-    router.navigate('/libreria/admin-home.html');  
-    return;                                
-  } catch (e) {
-    console.error(e);
-    await this.mensajesPresenter.refresh();
-    if (mc) mc.innerHTML = `<div class="error">${e.message}</div>`;
+  async borrarClick(event) {
+    event.preventDefault();
+    try {
+      const id = this.id;           
+      await this.model.removeLibro(id);
+      
+      await this.mensajesPresenter.mensaje('Libro borrado correctamente');            
+      
+      router.navigate('/libreria/admin-home.html');  
+      return;                                
+    } catch (e) {
+      console.error(e);
+      await this.mensajesPresenter.error('Error al borrar: ' + e.message);
+    }
   }
-}
 
   async refresh() {
     await super.refresh();
     await this.mensajesPresenter.refresh();
 
-    console.log(this.id);
+    if (!this.id) return;
+
     let libro = await this.getLibro();
-    if (libro) this.libro = libro;
-    else console.error(`Libro ${this.id} not found!`);
-
-    document.querySelector('#verLibroTitulo').textContent=`Titulo: ${libro.titulo}`
-
-    //Para el boton borrar.
-    this.borrarLink.addEventListener('click', (e) => this.borrarClick(e));
-
-    //Para el boton de modificar.
-    this.modificarLink.addEventListener('click', (e) => {
-    e.preventDefault();
-    router.navigate(`/libreria/admin-modificar-libro.html?id=${this.id}`);
-    });
+    
+    if (libro) {
+        this.libro = libro;
+        const tituloHeader = document.querySelector('#verLibroTitulo');
+        if (tituloHeader) tituloHeader.textContent = `Titulo: ${libro.titulo}`;
+        
+        // Listeners
+        if (this.borrarLink) this.borrarLink.onclick = (e) => this.borrarClick(e);
+        if (this.modificarLink) {
+            this.modificarLink.onclick = (e) => {
+                e.preventDefault();
+                router.navigate(`/libreria/admin-modificar-libro.html?id=${this.id}`);
+            };
+        }
+    } else {
+        this.mensajesPresenter.error(`Libro ${this.id} no encontrado.`);
+    }
   }
 }

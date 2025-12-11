@@ -11,8 +11,10 @@ export class AdminModificarLibroPresenter extends Presenter{
     get searchParams() { 
         return new URLSearchParams(document.location.search); 
     }
+    
+    // CORRECCIÓN: Quitamos Number() porque Mongo usa IDs string
     get id() { 
-        return Number(this.searchParams.get('id')); 
+        return this.searchParams.get('id'); 
     }   
 
     get form() { return document.querySelector("#modificarLibroForm"); }
@@ -32,31 +34,29 @@ export class AdminModificarLibroPresenter extends Presenter{
         e.preventDefault();
         try {
             const libroActualizado = {
-            _id: Number(this.idInput.value),
-            isbn: this.isbnInput.value,
-            titulo: this.tituloInput.value,
-            autores: this.autoresInput.value,
-            resumen: this.resumenInput.value,
-            stock: parseInt(this.stockInput.value),
-            precio: parseFloat(this.precioInput.value)
+                _id: this.idInput.value,
+                isbn: this.isbnInput.value,
+                titulo: this.tituloInput.value,
+                autores: this.autoresInput.value,
+                resumen: this.resumenInput.value,
+                stock: parseInt(this.stockInput.value),
+                precio: parseFloat(this.precioInput.value)
             }
             if (!libroActualizado._id || !libroActualizado.isbn || !libroActualizado.titulo) {
                 throw new Error("Faltan datos en libroActualizado"); 
             }
-            this.model.updateLibro(libroActualizado);
+            await this.model.updateLibro(libroActualizado);
             await this.mensajesPresenter.mensaje('Libro modificado correctamente');
             router.navigate('/libreria/admin-home.html');
         } catch (error) {
-        console.error(error);
-        await this.mensajesPresenter.refresh();
-
+            console.error(error);
+            await this.mensajesPresenter.refresh();
         }
     }
 
     async refresh() {
         await super.refresh();
         await this.mensajesPresenter.refresh();
-
 
         const libro = await this.model.getLibroPorId(this.id);
         if (!libro) {
@@ -74,5 +74,4 @@ export class AdminModificarLibroPresenter extends Presenter{
 
         this.modificarInput.onclick = (event) => this.modificarLibro(event);
     }
-
 }
