@@ -1,3 +1,11 @@
+
+/////////////////////////////////////
+//
+// Para ejecutar:
+// npm run test-rest
+//
+/////////////////////////////////////
+
 import * as chaiModule from "chai";
 import chaiHttp from "chai-http";
 const chai = chaiModule.use(chaiHttp);

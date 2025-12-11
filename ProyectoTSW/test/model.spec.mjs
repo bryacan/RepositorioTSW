@@ -1,3 +1,11 @@
+
+/////////////////////////////////////
+//
+// Para ejecutar:
+// Comentar el seed del app.mjs -> npm run test-model
+//
+/////////////////////////////////////
+
 import { assert } from 'chai';
 import { model as libreria } from "../public/libreria/js/model/model.mjs";
 import mongoose from 'mongoose';

@@ -12,7 +12,7 @@ app.use('/', express.static(path.join(STATIC_DIR, 'public')));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-seed();
+seed(); // Hay que comentar esto para ejecutar los tests del modelo
 
 /* API REST */
 

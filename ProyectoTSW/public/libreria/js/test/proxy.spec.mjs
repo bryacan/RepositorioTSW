@@ -1,3 +1,11 @@
+
+/////////////////////////////////////
+//
+// Para ejecutar:
+// http://localhost:3000/libreria/test/proxy-test.html
+//
+/////////////////////////////////////
+
 import * as chai from "https://cdnjs.cloudflare.com/ajax/libs/chai/5.1.1/chai.js";
 let assert = chai.assert;
 
