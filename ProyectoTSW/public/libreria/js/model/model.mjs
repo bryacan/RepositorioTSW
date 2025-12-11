@@ -1,3 +1,14 @@
+
+/////////////////////////////////////
+//
+// Para iniciar base de datos:
+// c:\mongodb\bin\mongod.exe -dbpath c:\data
+//
+// Herramientas de consola:
+// c:\mongodb\bin\mongo.exe
+//
+/////////////////////////////////////
+
 import mongoose from 'mongoose';
 
 // 1. Conexión a la Base de Datos

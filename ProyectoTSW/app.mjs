@@ -26,7 +26,6 @@ app.get('/api/libros', async (req, res) => {
     }
     if (titulo) {
       const libro = await model.getLibroPorTitulo(titulo);
-      // El test espera un objeto, no array, si busca por título exacto o similar
       return libro ? res.json(libro) : res.status(404).json({ error: "Libro no encontrado" });
     }
     const libros = await model.getLibros();
