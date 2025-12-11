@@ -1,5 +1,5 @@
 
-import { model } from "./model/model.mjs";
+//import { model } from "./model/model.mjs";
 import { router } from "./commons/router.mjs";
 import { proxy } from "./model/proxy.mjs";
 
