@@ -75,7 +75,8 @@ main>article>div.contenido>div.info {
   flex-direction: column;
   margin-left: .5em;
   margin-top: .5em;
-  align-items: center;
+  align-items: flex-start;
+  width: 100%;
 }
 
 main>article>div.contenido>footer {
