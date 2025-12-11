@@ -374,7 +374,7 @@ import express from 'express';
 import path from 'path';
 import url from 'url';
 import { model } from './public/libreria/js/model/model.mjs';
-//import { seed } from './public/libreria/js/model/seeder.mjs';
+import { seed } from './public/libreria/js/model/seeder.mjs';
 
 const STATIC_DIR = url.fileURLToPath(new URL('.', import.meta.url));
 const PORT = 3000;
@@ -384,7 +384,7 @@ app.use('/', express.static(path.join(STATIC_DIR, 'public')));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// seed();  <-- COMENTADO para no interferir con tests. Descomentar para uso manual.
+seed();
 
 /* API REST */
 
