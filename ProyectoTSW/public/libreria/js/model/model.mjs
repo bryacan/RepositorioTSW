@@ -12,8 +12,22 @@
 import mongoose from 'mongoose';
 
 // 1. Conexión a la Base de Datos
-const uri = 'mongodb://127.0.0.1/libreria';
+// ... import mongoose ...
+
+// DETECTAR SI ESTAMOS EN MODO TEST
+// Buscamos si el comando que ejecutó Node incluye 'mocha'
+const esTest = process.argv.some(arg => arg.includes('mocha'));
+
+// Si es test, usamos 'libreria_test', si no, usamos 'libreria'
+const dbName = esTest ? 'libreria_test' : 'libreria';
+
+// 1. Conexión a la Base de Datos
+const uri = `mongodb://127.0.0.1/${dbName}`;
+
+console.log(`🔌 Conectando a la base de datos: ${dbName} (Modo Test: ${esTest})`);
+
 mongoose.set('strictQuery', false);
+// ... (resto del código igual)
 
 try {
     await mongoose.connect(uri);

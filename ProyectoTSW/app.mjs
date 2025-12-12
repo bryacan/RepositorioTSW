@@ -12,8 +12,6 @@ app.use('/', express.static(path.join(STATIC_DIR, 'public')));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-seed(); // Hay que comentar esto para ejecutar los tests del modelo
-
 /* API REST */
 
 // --- Libros ---
@@ -253,6 +251,18 @@ app.all('*', (req, res) => {
   res.status(404).send('Not Found');
 });
 
-app.listen(PORT, () => {
-  console.log(`Server listening on port ${PORT}`);
-});
+// ... (resto del código igual)
+
+// DETECCIÓN ROBUSTA:
+// Comprobamos si alguno de los argumentos de ejecución incluye la palabra 'mocha'.
+const esTest = process.argv.some(arg => arg.includes('mocha'));
+
+// Si NO estamos en modo test, ejecutamos el seed y levantamos el servidor.
+if (!esTest) {
+  // Usamos await para asegurar que los datos estén listos antes de recibir peticiones
+  await seed(); 
+  
+  app.listen(PORT, () => {
+    console.log(`Server listening on port ${PORT}`);
+  });
+}
