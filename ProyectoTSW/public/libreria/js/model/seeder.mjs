@@ -36,14 +36,25 @@ export function crearAdmin(dni) {
 }
 
 export async function seed() {
-  console.log("🌱 Ejecutando seed inicial...");
-
   try {
+    // 1. VERIFICACIÓN: Comprobamos si ya existen datos
+    const librosExistentes = await model.getLibros();
+    
+    // Si hay libros, asumimos que la BD ya está inicializada y nos salimos
+    if (librosExistentes.length > 0) {
+      console.log("ℹ️ La base de datos ya contiene datos. Se omite el seed inicial.");
+      return; 
+    }
+
+    // 2. EJECUCIÓN: Si llegamos aquí, es que está vacía
+    console.log("🌱 Base de datos vacía. Ejecutando seed inicial...");
+
     const ISBNS = ['978-3-16-148410-0', '978-3-16-148410-1', '978-3-16-148410-2', '978-3-16-148410-3', '978-3-16-148410-4'];
     for (const isbn of ISBNS) {
       try {
         await model.addLibro(crearLibro(isbn));
       } catch (e) {
+        // Ignoramos errores de duplicados por seguridad, aunque con el check de arriba no deberían ocurrir
         if (!e.message.includes('ya existe')) console.error(e.message);
       }
     }
@@ -66,6 +77,7 @@ export async function seed() {
       }
     }
     console.log("✅ Seed finalizado correctamente.");
+
   } catch (error) {
     console.error("❌ Error fatal en el seed:", error);
   }
